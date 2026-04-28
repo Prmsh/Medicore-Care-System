@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediCore — Hospital Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;600&family=Space+Mono&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root{
+  --bg:#07101c;--bg2:#0c1a28;--bg3:#101f2e;
+  --card:#0e1d2c;--card2:#132233;
+  --border:rgba(0,200,255,0.08);
+  --text:#dde9f8;--text-muted:#6d8fad;
+  --accent:#00c8ff;--accent2:#00e0a0;
+  --danger:#ff5e6b;--warning:#ffbe3d;
+  --sidebar-w:250px;--top-h:62px;
+  --radius:14px;
+  --font-d:'Cormorant Garamond',Georgia,serif;
+  --font-b:'DM Sans',sans-serif;
+  --font-m:'Space Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ═══════════════ LOGIN ═══════════════ */
+#login-screen{
+  position:fixed;inset:0;z-index:9999;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .6s ease;
+  overflow:hidden;
+}
+/* Full-bleed bg carousel */
+.lbg-slide{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:0;transition:opacity 1.6s ease;z-index:0;
+}
+.lbg-slide.active{opacity:1;}
+/* Cinematic dark overlay with side gradient */
+#login-screen::before{
+  content:'';position:absolute;inset:0;z-index:1;
+  background:linear-gradient(
+    105deg,
+    rgba(4,10,22,.96) 0%,
+    rgba(4,12,26,.88) 35%,
+    rgba(4,12,26,.55) 65%,
+    rgba(4,14,28,.3)  100%
+  );
+}
+/* Floating particle dots */
+#login-screen::after{
+  content:'';position:absolute;inset:0;z-index:1;
+  background-image:
+    radial-gradient(circle,rgba(0,200,255,.06) 1px,transparent 1px),
+    radial-gradient(circle,rgba(0,200,255,.04) 1px,transparent 1px);
+  background-size:60px 60px,100px 100px;
+  background-position:0 0,30px 30px;
+  animation:gridDrift 20s linear infinite;
+}
+@keyframes gridDrift{from{background-position:0 0,30px 30px;}to{background-position:60px 60px,90px 90px;}}
+
+/* Left branding — overlays on top of background */
+.login-left{
+  position:relative;z-index:3;
+  flex:1;display:flex;flex-direction:column;
+  padding:48px 52px;
+  pointer-events:none;
+}
+.ll-topbar{display:flex;align-items:center;gap:12px;margin-bottom:auto;}
+.ll-logo-mark{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,#00c8ff,#0044cc);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-d);font-size:25px;font-weight:700;color:#fff;
+  box-shadow:0 0 28px rgba(0,200,255,.55),inset 0 1px 0 rgba(255,255,255,.2);
+  flex-shrink:0;
+}
+.ll-logo-text{font-family:var(--font-d);font-size:22px;font-weight:300;color:#fff;}
+.ll-logo-text strong{font-weight:700;color:var(--accent);}
+.ll-hero{margin-top:auto;max-width:480px;}
+.ll-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,200,255,.13);border:1px solid rgba(0,200,255,.32);
+  color:var(--accent);font-size:10px;font-weight:700;
+  letter-spacing:2.5px;text-transform:uppercase;
+  padding:5px 14px;border-radius:50px;margin-bottom:18px;
+}
+.ll-h1{
+  font-family:var(--font-d);font-size:56px;font-weight:300;
+  line-height:1.08;color:#fff;margin-bottom:14px;
+}
+.ll-h1 em{font-style:italic;color:var(--accent);}
+.ll-sub{font-size:14.5px;color:rgba(255,255,255,.5);line-height:1.85;margin-bottom:36px;}
+.ll-stats{display:flex;gap:32px;}
+.ll-stat b{display:block;font-family:var(--font-d);font-size:36px;font-weight:700;color:#fff;line-height:1;margin-bottom:3px;}
+.ll-stat span{font-size:10px;color:rgba(255,255,255,.38);text-transform:uppercase;letter-spacing:1.5px;}
+.ll-dots{display:flex;gap:6px;margin-top:32px;pointer-events:all;}
+.ll-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;transition:all .3s;}
+.ll-dot.active{background:var(--accent);width:18px;border-radius:3px;}
+
+/* ── The auth CARD ── */
+.login-right{
+  position:relative;z-index:3;
+  width:420px;flex-shrink:0;
+  background:rgba(8,16,30,.82);
+  backdrop-filter:blur(24px) saturate(1.4);
+  -webkit-backdrop-filter:blur(24px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:20px;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  box-shadow:
+    0 32px 80px rgba(0,0,0,.65),
+    0 0 0 1px rgba(0,200,255,.06),
+    inset 0 1px 0 rgba(255,255,255,.07);
+  margin:24px;
+  max-height:calc(100vh - 48px);
+}
+/* Card top glow line */
+.login-right::before{
+  content:'';display:block;height:2px;flex-shrink:0;
+  background:linear-gradient(90deg,transparent,rgba(0,200,255,.6),rgba(0,80,220,.5),transparent);
+}
+/* Tabs */
+.auth-tabs{
+  display:flex;border-bottom:1px solid rgba(255,255,255,.06);
+  flex-shrink:0;
+}
+.auth-tab{
+  flex:1;padding:14px 0;text-align:center;
+  font-size:13px;font-weight:600;letter-spacing:.3px;
+  color:var(--text-muted);cursor:pointer;
+  border-bottom:2px solid transparent;transition:all .22s;
+  background:none;border-top:none;border-left:none;border-right:none;
+  font-family:var(--font-b);
+}
+.auth-tab:hover{color:var(--text);}
+.auth-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+/* Panels */
+.auth-panel{display:none;flex:1;padding:24px 28px 28px;overflow-y:auto;}
+.auth-panel.active{display:flex;flex-direction:column;}
+.auth-panel h2{font-family:var(--font-d);font-size:24px;font-weight:600;margin-bottom:3px;}
+.auth-panel .auth-sub{color:var(--text-muted);font-size:12.5px;margin-bottom:20px;line-height:1.6;}
+
+/* Scrollbar in panels */
+.auth-panel::-webkit-scrollbar{width:4px;}
+.auth-panel::-webkit-scrollbar-thumb{background:rgba(0,200,255,.2);border-radius:2px;}
+
+/* Role selector */
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:18px;}
+.role-pill{
+  padding:10px 8px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.025);
+  color:var(--text-muted);font-size:12px;font-weight:500;
+  cursor:pointer;transition:all .2s;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  font-family:var(--font-b);
+}
+.role-pill i{font-size:17px;}
+.role-pill:hover{border-color:rgba(0,200,255,.2);color:var(--text);background:rgba(0,200,255,.04);}
+.role-pill.active{
+  background:linear-gradient(145deg,rgba(0,200,255,.14),rgba(0,80,200,.08));
+  border-color:rgba(0,200,255,.48);color:var(--accent);
+  box-shadow:0 0 18px rgba(0,200,255,.1);
+}
+.role-pill.active i{filter:drop-shadow(0 0 6px var(--accent));}
+
+/* Fields */
+.lfield{display:flex;flex-direction:column;gap:5px;margin-bottom:11px;}
+.lfield label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.3px;font-weight:700;}
+.lfield-wrap{position:relative;}
+.lfield-wrap i.fi{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.25);font-size:12px;pointer-events:none;}
+.lfield input,.lfield select{
+  width:100%;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.07);border-radius:9px;
+  color:var(--text);padding:11px 12px 11px 36px;
+  font-family:var(--font-b);font-size:13px;outline:none;transition:all .2s;
+}
+.lfield select{padding-left:36px;cursor:pointer;}
+.lfield select option{background:#0c1825;}
+.lfield input:focus,.lfield select:focus{
+  border-color:rgba(0,200,255,.5);background:rgba(0,200,255,.05);
+  box-shadow:0 0 0 3px rgba(0,200,255,.07);
+}
+.lfield input::placeholder{color:rgba(255,255,255,.18);}
+
+/* Reg 2-col */
+.reg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.reg-row .lfield{margin-bottom:0;}
+
+/* Messages */
+.auth-msg{
+  display:none;border-radius:8px;padding:10px 13px;
+  font-size:12px;margin-bottom:11px;align-items:center;gap:8px;
+}
+.auth-msg.show{display:flex;}
+.auth-msg.err{background:rgba(255,94,107,.08);border:1px solid rgba(255,94,107,.2);color:var(--danger);}
+.auth-msg.ok{background:rgba(0,224,160,.08);border:1px solid rgba(0,224,160,.2);color:var(--accent2);}
+
+/* Button */
+.auth-btn{
+  width:100%;padding:13px;
+  background:linear-gradient(135deg,#00b8f0,#0050cc);
+  border:none;border-radius:10px;color:#fff;
+  font-family:var(--font-b);font-size:14px;font-weight:700;
+  cursor:pointer;transition:all .22s;
+  box-shadow:0 6px 24px rgba(0,200,255,.25),inset 0 1px 0 rgba(255,255,255,.12);
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  margin-top:4px;flex-shrink:0;
+}
+.auth-btn:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(0,200,255,.38);}
+.auth-btn:active{transform:translateY(0);}
+
+/* Saved accounts */
+.auth-divider{display:flex;align-items:center;gap:10px;margin:12px 0;color:rgba(255,255,255,.16);font-size:11px;}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.07);}
+.saved-accounts{display:flex;flex-direction:column;gap:6px;margin-bottom:4px;max-height:150px;overflow-y:auto;}
+.saved-acct{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+  border-radius:9px;padding:8px 11px;cursor:pointer;transition:all .18s;
+}
+.saved-acct:hover{background:rgba(0,200,255,.06);border-color:rgba(0,200,255,.18);}
+.saved-acct-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;}
+.saved-acct-info{flex:1;min-width:0;}
+.saved-acct-name{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.saved-acct-role{font-size:10px;color:var(--text-muted);}
+.saved-acct-del{width:22px;height:22px;border-radius:5px;border:none;background:rgba(255,94,107,.1);color:var(--danger);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .18s;flex-shrink:0;}
+.saved-acct-del:hover{background:rgba(255,94,107,.22);}
+.no-accounts{text-align:center;color:rgba(255,255,255,.18);font-size:12px;padding:12px;border:1px dashed rgba(255,255,255,.07);border-radius:8px;}
+.switch-link{font-size:11.5px;color:var(--text-muted);text-align:center;margin-top:14px;}
+.switch-link button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:11.5px;font-weight:600;padding:0;}
+
+@media(max-width:900px){
+  .login-left{display:none;}
+  .login-right{width:calc(100vw - 32px);max-width:400px;margin:16px;}
+}
+
+
+/* ── NOTIFICATIONS PANEL ── */
+.notif-bell{position:relative;cursor:pointer;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid var(--border);}
+.notif-bell i{color:var(--text-muted);}
+.badge-notif{position:absolute;top:-4px;right:-4px;background:var(--danger);color:#fff;font-size:9px;font-weight:700;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .2s;}
+.badge-notif.bump{transform:scale(1.4);}
+
+#notif-panel{
+  position:fixed;top:calc(var(--top-h) + 8px);right:16px;
+  width:340px;max-height:500px;
+  background:var(--bg2);border:1px solid rgba(0,200,255,.15);
+  border-radius:16px;z-index:500;
+  box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px rgba(0,200,255,.06);
+  display:none;flex-direction:column;overflow:hidden;
+  animation:notifIn .25s ease;
+}
+@keyframes notifIn{from{opacity:0;transform:translateY(-8px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+#notif-panel.open{display:flex;}
+.notif-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 18px 12px;border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.notif-header h4{font-family:var(--font-d);font-size:17px;font-weight:600;}
+.notif-header-actions{display:flex;gap:8px;align-items:center;}
+.notif-mark-all{font-size:11px;color:var(--accent);background:none;border:none;cursor:pointer;font-family:var(--font-b);font-weight:600;}
+.notif-mark-all:hover{text-decoration:underline;}
+.notif-close{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:15px;transition:color .2s;}
+.notif-close:hover{color:var(--danger);}
+.notif-list{overflow-y:auto;flex:1;}
+.notif-list::-webkit-scrollbar{width:4px;}
+.notif-list::-webkit-scrollbar-thumb{background:rgba(0,200,255,.2);border-radius:2px;}
+.notif-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:13px 18px;border-bottom:1px solid rgba(255,255,255,.03);
+  cursor:pointer;transition:background .18s;position:relative;
+}
+.notif-item:hover{background:rgba(255,255,255,.025);}
+.notif-item.unread{background:rgba(0,200,255,.035);}
+.notif-item.unread::before{content:'';position:absolute;left:6px;top:50%;transform:translateY(-50%);width:5px;height:5px;border-radius:50%;background:var(--accent);}
+.notif-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.ni-info{background:rgba(0,200,255,.12);color:var(--accent);}
+.ni-warning{background:rgba(255,190,61,.12);color:var(--warning);}
+.ni-success{background:rgba(0,224,160,.12);color:var(--accent2);}
+.ni-danger{background:rgba(255,94,107,.12);color:var(--danger);}
+.notif-body{flex:1;min-width:0;}
+.notif-title{font-size:13px;font-weight:600;margin-bottom:2px;}
+.notif-desc{font-size:12px;color:var(--text-muted);line-height:1.5;}
+.notif-time{font-size:10px;color:rgba(255,255,255,.25);margin-top:3px;font-family:var(--font-m);}
+.notif-del{background:none;border:none;color:rgba(255,255,255,.2);cursor:pointer;font-size:12px;transition:color .18s;flex-shrink:0;padding:2px;}
+.notif-del:hover{color:var(--danger);}
+.notif-actions{display:flex;gap:6px;margin:7px 0 3px;}
+.notif-approve,.notif-decline{border:none;border-radius:7px;padding:5px 12px;font-size:11.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;font-family:var(--font-b);transition:all .18s;}
+.notif-approve{background:rgba(0,224,160,.15);color:var(--accent2);border:1px solid rgba(0,224,160,.3);}
+.notif-approve:hover{background:rgba(0,224,160,.28);}
+.notif-decline{background:rgba(255,94,107,.12);color:var(--danger);border:1px solid rgba(255,94,107,.25);}
+.notif-decline:hover{background:rgba(255,94,107,.25);}
+.notif-resolved{font-size:11px;font-weight:700;margin:5px 0 2px;display:flex;align-items:center;gap:5px;}
+.notif-resolved.approved{color:var(--accent2);}
+.notif-resolved.declined{color:var(--danger);}
+.notif-empty{text-align:center;padding:40px 20px;color:var(--text-muted);font-size:13px;}
+.notif-empty i{font-size:32px;opacity:.3;display:block;margin-bottom:10px;}
+.notif-footer{padding:12px 18px;border-top:1px solid var(--border);flex-shrink:0;}
+.notif-footer button{width:100%;padding:9px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.15);border-radius:8px;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;transition:all .18s;font-family:var(--font-b);}
+.notif-footer button:hover{background:rgba(0,200,255,.15);}
+
+/* ACCESS DENIED BANNER */
+.access-denied{display:none;background:rgba(255,94,107,.08);border:1px solid rgba(255,94,107,.2);border-radius:10px;padding:14px 18px;margin:0 24px 16px;color:var(--danger);font-size:13px;align-items:center;gap:10px;}
+.access-denied.show{display:flex;}
+
+/* APP */
+#app{display:none;}#app.show{display:block;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:linear-gradient(180deg,#070e1c 0%,#091625 100%);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;transition:transform .3s ease;}
+.sidebar-logo{display:flex;align-items:center;gap:12px;padding:20px 20px 16px;border-bottom:1px solid var(--border);}
+.logo-mark{width:36px;height:36px;background:linear-gradient(135deg,#00c8ff,#0055cc);border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:20px;font-weight:700;color:#fff;box-shadow:0 0 16px rgba(0,200,255,.38);flex-shrink:0;}
+.logo-text{font-family:var(--font-d);font-size:19px;font-weight:300;}.logo-text strong{font-weight:700;color:var(--accent);}
+.sidebar-role-badge{margin:10px 12px 0;padding:8px 12px;border-radius:9px;display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;letter-spacing:.3px;}
+.srb-admin{background:rgba(0,200,255,.09);border:1px solid rgba(0,200,255,.18);color:var(--accent);}
+.srb-doctor{background:rgba(0,224,160,.09);border:1px solid rgba(0,224,160,.18);color:var(--accent2);}
+.srb-nurse{background:rgba(255,190,61,.09);border:1px solid rgba(255,190,61,.18);color:var(--warning);}
+.srb-receptionist{background:rgba(192,132,252,.09);border:1px solid rgba(192,132,252,.18);color:#c084fc;}
+.sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
+.nav-section-label{font-size:9.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.8px;padding:10px 14px 4px;font-weight:600;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:var(--text-muted);text-decoration:none;font-size:13.5px;font-weight:400;transition:all .2s;position:relative;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
+.nav-item i{width:18px;text-align:center;font-size:14px;}
+.nav-item:hover{background:rgba(0,200,255,.06);color:var(--text);}
+.nav-item.active{background:linear-gradient(90deg,rgba(0,200,255,.13),rgba(0,200,255,.02));color:var(--accent);font-weight:500;}
+.nav-item.active::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;background:var(--accent);border-radius:0 3px 3px 0;}
+.nav-item.active i{filter:drop-shadow(0 0 5px var(--accent));}
+.sidebar-footer{border-top:1px solid var(--border);padding:14px;}
+.user-info{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.u-avatar,.top-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.u-name{font-size:13px;font-weight:500;}.u-role{font-size:11px;color:var(--text-muted);}
+.logout-btn{width:100%;padding:9px;background:rgba(255,94,107,.07);border:1px solid rgba(255,94,107,.16);border-radius:8px;color:var(--danger);font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.logout-btn:hover{background:rgba(255,94,107,.14);}
+
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;height:var(--top-h);background:rgba(7,16,28,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;z-index:90;transition:left .3s;}
+.hamburger{display:none;background:none;border:none;color:var(--text);font-size:18px;cursor:pointer;padding:6px;}
+.topbar-title{font-family:var(--font-d);font-size:22px;font-weight:600;flex:1;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.search-box{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:8px 14px;}
+.search-box i{color:var(--text-muted);font-size:13px;}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-family:var(--font-b);font-size:13px;width:170px;}
+.search-box input::placeholder{color:var(--text-muted);}
+.notif-bell{position:relative;cursor:pointer;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid var(--border);}
+.notif-bell i{color:var(--text-muted);}
+.badge-notif{position:absolute;top:-4px;right:-4px;background:var(--danger);color:#fff;font-size:9px;font-weight:700;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.role-chip{padding:5px 12px;border-radius:50px;font-size:11px;font-weight:600;letter-spacing:.3px;}
+.rc-admin{background:rgba(0,200,255,.12);border:1px solid rgba(0,200,255,.25);color:var(--accent);}
+.rc-doctor{background:rgba(0,224,160,.12);border:1px solid rgba(0,224,160,.25);color:var(--accent2);}
+.rc-nurse{background:rgba(255,190,61,.12);border:1px solid rgba(255,190,61,.25);color:var(--warning);}
+.rc-receptionist{background:rgba(192,132,252,.12);border:1px solid rgba(192,132,252,.25);color:#c084fc;}
+
+/* MAIN */
+.main-content{margin-left:var(--sidebar-w);margin-top:var(--top-h);min-height:calc(100vh - var(--top-h));transition:margin-left .3s;}
+.page{display:none;animation:fadeUp .3s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* DOCTOR DASHBOARD UNIQUE */
+.doc-dashboard{padding:24px;display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start;}
+.doc-profile-card{background:var(--card);border:1px solid rgba(0,224,160,.15);border-radius:var(--radius);padding:28px;text-align:center;}
+.doc-profile-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#0ea5e9,#2563eb);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;margin:0 auto 14px;box-shadow:0 8px 24px rgba(14,165,233,.3);}
+.doc-profile-card h3{font-family:var(--font-d);font-size:22px;margin-bottom:4px;}
+.doc-profile-card p{color:var(--text-muted);font-size:13px;margin-bottom:18px;}
+.doc-profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.dps{background:var(--bg3);border-radius:10px;padding:12px;text-align:center;}
+.dps b{display:block;font-family:var(--font-d);font-size:24px;color:#fff;}
+.dps span{font-size:11px;color:var(--text-muted);}
+.doc-right-col{display:flex;flex-direction:column;gap:16px;}
+.doc-schedule{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+
+/* NURSE DASHBOARD UNIQUE */
+.nurse-dashboard{padding:24px;display:flex;flex-direction:column;gap:20px;}
+.nurse-header-card{background:linear-gradient(135deg,rgba(255,190,61,.08),rgba(255,190,61,.02));border:1px solid rgba(255,190,61,.2);border-radius:var(--radius);padding:24px;display:flex;align-items:center;gap:20px;}
+.nurse-avatar-big{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#fbbf24,#d97706);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;flex-shrink:0;}
+.nurse-header-info h2{font-family:var(--font-d);font-size:26px;margin-bottom:4px;}
+.nurse-header-info p{color:var(--text-muted);font-size:13px;}
+.nurse-quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.nqa{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;cursor:pointer;transition:all .2s;}
+.nqa:hover{transform:translateY(-3px);border-color:rgba(255,190,61,.3);}
+.nqa i{font-size:24px;color:var(--warning);margin-bottom:10px;display:block;}
+.nqa span{font-size:13px;font-weight:500;}
+
+/* RECEPTION DASHBOARD UNIQUE */
+.rec-dashboard{padding:24px;display:flex;flex-direction:column;gap:20px;}
+.rec-welcome{background:linear-gradient(135deg,rgba(192,132,252,.08),rgba(192,132,252,.02));border:1px solid rgba(192,132,252,.2);border-radius:var(--radius);padding:24px;display:flex;align-items:center;justify-content:space-between;gap:20px;}
+.rec-welcome-left h2{font-family:var(--font-d);font-size:28px;margin-bottom:6px;}
+.rec-welcome-left p{color:var(--text-muted);font-size:14px;}
+.rec-welcome-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+.rec-today-badge{background:rgba(192,132,252,.15);border:1px solid rgba(192,132,252,.3);color:#c084fc;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;text-align:center;}
+
+/* SLIDESHOW */
+.slideshow-wrapper{position:relative;height:420px;overflow:hidden;}
+.slideshow-wrapper::after{content:'';position:absolute;bottom:0;left:0;right:0;height:100px;background:linear-gradient(to top,var(--bg),transparent);pointer-events:none;z-index:2;}
+.slide{position:absolute;inset:0;opacity:0;transform:scale(1.04);transition:opacity .9s ease,transform .9s ease;display:flex;align-items:center;}
+.slide.active{opacity:1;transform:scale(1);}
+.slide-content{padding:0 64px;max-width:700px;animation:slideIn .8s ease;}
+@keyframes slideIn{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.slide-tag{display:inline-block;background:rgba(0,200,255,.18);border:1px solid rgba(0,200,255,.38);color:var(--accent);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:5px 14px;border-radius:50px;margin-bottom:16px;}
+.slide-content h1{font-family:var(--font-d);font-size:50px;font-weight:300;line-height:1.15;color:#fff;margin-bottom:14px;}
+.slide-content h1 em{font-style:italic;color:var(--accent);}
+.slide-content p{font-size:15px;color:rgba(255,255,255,.68);line-height:1.7;margin-bottom:26px;}
+.slide-actions{display:flex;gap:12px;}
+.slide-dots{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:5;}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer;transition:all .3s;}
+.dot.active{background:var(--accent);width:24px;border-radius:4px;}
+.slide-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);color:#fff;width:42px;height:42px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .2s;z-index:5;backdrop-filter:blur(4px);}
+.slide-nav:hover{background:rgba(0,200,255,.28);}
+.slide-nav.prev{left:20px;}.slide-nav.next{right:20px;}
+
+/* BUTTONS */
+.btn-primary{background:linear-gradient(135deg,#00c8ff,#0060d0);color:#fff;border:none;padding:10px 22px;border-radius:9px;font-family:var(--font-b);font-size:13.5px;font-weight:500;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(0,200,255,.22);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,200,255,.36);}
+.btn-outline{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);color:var(--text);padding:10px 22px;border-radius:9px;font-family:var(--font-b);font-size:13.5px;font-weight:500;cursor:pointer;transition:all .2s;}
+.btn-outline:hover{background:rgba(255,255,255,.1);}
+.btn-danger{background:rgba(255,94,107,.09);border:1px solid rgba(255,94,107,.26);color:var(--danger);padding:10px 22px;border-radius:9px;font-family:var(--font-b);font-size:13.5px;font-weight:500;cursor:pointer;transition:all .2s;}
+.btn-danger:hover{background:rgba(255,94,107,.18);}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:24px;}
+.stats-grid.cols3{grid-template-columns:repeat(3,1fr);}
+.stats-grid.cols2{grid-template-columns:repeat(2,1fr);}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;}
+.stat-card::before{content:'';position:absolute;top:0;right:0;width:90px;height:90px;background:radial-gradient(circle at top right,var(--c,#00c8ff),transparent 70%);opacity:.12;}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.3);}
+.stat-icon{width:40px;height:40px;background:rgba(255,255,255,.05);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--c,var(--accent));font-size:16px;margin-bottom:12px;}
+.stat-number{font-family:var(--font-d);font-size:34px;font-weight:700;line-height:1;color:#fff;margin-bottom:4px;}
+.stat-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.stat-change{font-size:12px;font-weight:500;display:flex;align-items:center;gap:4px;}
+.stat-change.up{color:var(--accent2);}.stat-change.down{color:var(--danger);}
+
+/* PAGE STRUCTURE */
+.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 24px 24px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.card-header h3{font-family:var(--font-d);font-size:18px;font-weight:600;}
+.card-link{font-size:12px;color:var(--accent);background:none;border:none;cursor:pointer;font-weight:500;}
+.card-link:hover{text-decoration:underline;}
+.page-header{display:flex;justify-content:space-between;align-items:center;padding:24px 24px 16px;}
+.page-header h2{font-family:var(--font-d);font-size:28px;font-weight:600;}
+.filter-bar{display:flex;gap:12px;padding:0 24px 16px;flex-wrap:wrap;}
+.filter-input,.filter-select{background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 14px;font-family:var(--font-b);font-size:13px;outline:none;transition:border-color .2s;}
+.filter-input{flex:1;min-width:180px;}
+.filter-input:focus,.filter-select:focus{border-color:rgba(0,200,255,.4);}
+.filter-select option{background:var(--bg2);}
+
+/* TABLES */
+.table-card{margin:0 24px 24px;padding:0;overflow:hidden;}
+.table-wrapper{overflow-x:auto;}
+.data-table{width:100%;border-collapse:collapse;font-size:13px;}
+.data-table th{background:var(--bg3);color:var(--text-muted);font-weight:500;text-align:left;padding:13px 16px;font-size:10.5px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);}
+.data-table td{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:rgba(255,255,255,.018);}
+.tbl-btn{width:30px;height:30px;border-radius:7px;border:none;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;justify-content:center;transition:all .2s;margin:0 2px;}
+.tbl-btn.view{background:rgba(0,200,255,.1);color:var(--accent);}
+.tbl-btn.edit{background:rgba(255,190,61,.1);color:var(--warning);}
+.tbl-btn.del{background:rgba(255,94,107,.1);color:var(--danger);}
+.tbl-btn:hover{transform:scale(1.12);filter:brightness(1.2);}
+.empty-row td{text-align:center;color:var(--text-muted);padding:36px;font-size:14px;}
+.mini-table{width:100%;border-collapse:collapse;font-size:13px;}
+.mini-table th{color:var(--text-muted);font-weight:500;text-align:left;padding:8px 10px;font-size:10.5px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);}
+.mini-table td{padding:10px 10px;border-bottom:1px solid rgba(255,255,255,.025);vertical-align:middle;}
+.mini-table tr:last-child td{border-bottom:none;}
+.mini-table tr:hover td{background:rgba(255,255,255,.015);}
+.avatar-sm{display:inline-flex;width:28px;height:28px;background:linear-gradient(135deg,#0060d0,#00c8ff);border-radius:50%;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;margin-right:8px;vertical-align:middle;flex-shrink:0;}
+
+/* BADGES */
+.badge-status{padding:3px 10px;border-radius:50px;font-size:11px;font-weight:600;display:inline-block;}
+.badge-status.green{background:rgba(0,224,160,.14);color:#00e0a0;}
+.badge-status.red{background:rgba(255,94,107,.14);color:#ff5e6b;}
+.badge-status.yellow{background:rgba(255,190,61,.14);color:#ffbe3d;}
+.badge-status.blue{background:rgba(0,200,255,.14);color:#00c8ff;}
+.badge-status.purple{background:rgba(192,132,252,.14);color:#c084fc;}
+.badge-dept{background:rgba(0,200,255,.09);border:1px solid rgba(0,200,255,.18);color:var(--accent);padding:3px 10px;border-radius:50px;font-size:11px;font-weight:500;}
+
+/* APPT LIST */
+.appt-list{display:flex;flex-direction:column;gap:8px;}
+.appt-item{display:flex;align-items:center;gap:14px;padding:10px 12px;background:var(--bg3);border-radius:10px;border:1px solid var(--border);}
+.appt-time{font-family:var(--font-m);font-size:13px;color:var(--accent);min-width:44px;}
+.appt-info{flex:1;display:flex;flex-direction:column;}
+.appt-info b{font-size:13px;}.appt-info span{font-size:11px;color:var(--text-muted);}
+
+/* DEPT BARS */
+.dept-bars{display:flex;flex-direction:column;gap:13px;}
+.dept-bar-row{display:flex;align-items:center;gap:12px;font-size:13px;}
+.dept-bar-row>span:first-child{min-width:96px;color:var(--text-muted);}
+.dept-bar-row>span:last-child{min-width:36px;text-align:right;font-family:var(--font-m);font-size:12px;}
+.bar-track{flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;background:var(--c,var(--accent));border-radius:3px;}
+
+/* ANNOUNCE */
+.announce-list{display:flex;flex-direction:column;gap:10px;}
+.announce-item{display:flex;gap:12px;padding:12px;border-radius:10px;font-size:13px;align-items:flex-start;}
+.announce-item i{margin-top:2px;font-size:14px;flex-shrink:0;}
+.announce-item b{display:block;margin-bottom:2px;font-weight:600;}
+.announce-item p{color:var(--text-muted);line-height:1.5;}
+.announce-item.urgent{background:rgba(255,94,107,.07);border:1px solid rgba(255,94,107,.18);}
+.announce-item.urgent i{color:var(--danger);}
+.announce-item.info{background:rgba(0,200,255,.06);border:1px solid rgba(0,200,255,.14);}
+.announce-item.info i{color:var(--accent);}
+.announce-item.success{background:rgba(0,224,160,.06);border:1px solid rgba(0,224,160,.14);}
+.announce-item.success i{color:var(--accent2);}
+
+/* DOCTORS GRID */
+.doctors-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:0 24px 24px;}
+.doctor-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;text-align:center;transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden;}
+.doctor-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.3);}
+.doc-avatar{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;margin:0 auto 14px;box-shadow:0 8px 20px rgba(0,0,0,.3);}
+.doctor-card h4{font-family:var(--font-d);font-size:18px;margin-bottom:4px;}
+.doctor-card>p{color:var(--text-muted);font-size:13px;margin-bottom:14px;}
+.doc-stats{display:flex;justify-content:center;gap:20px;margin-bottom:14px;font-size:13px;color:var(--text-muted);}
+.doc-stats i{margin-right:4px;}
+.doc-badges{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;}
+.doc-actions{display:flex;gap:8px;justify-content:center;margin-top:14px;}
+.doc-actions button{flex:1;padding:7px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;border:none;font-family:var(--font-b);}
+.doc-edit{background:rgba(255,190,61,.1);color:var(--warning);}
+.doc-del{background:rgba(255,94,107,.1);color:var(--danger);}
+
+/* ROOMS */
+.rooms-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:0 24px 24px;}
+.room-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:14px;transition:transform .2s;cursor:pointer;}
+.room-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3);}
+.room-card.occupied{border-left:3px solid var(--danger);}
+.room-card.available{border-left:3px solid var(--accent2);}
+.room-card.maintenance{border-left:3px solid var(--warning);}
+.room-num{font-family:var(--font-d);font-size:28px;font-weight:700;color:var(--text-muted);min-width:50px;}
+.room-info{flex:1;}.room-info b{font-size:13px;display:block;}.room-info span{font-size:12px;color:var(--text-muted);}
+
+/* REPORTS */
+.reports-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 24px 24px;}
+.bar-chart-visual{display:flex;align-items:flex-end;gap:12px;height:140px;padding:10px 0;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;}
+.bar-v{width:100%;background:linear-gradient(180deg,rgba(0,200,255,.55),rgba(0,200,255,.18));border-radius:6px 6px 0 0;min-height:4px;}
+.bar-v.active{background:linear-gradient(180deg,#00c8ff,rgba(0,200,255,.35));box-shadow:0 0 16px rgba(0,200,255,.38);}
+.bar-col span{font-size:11px;color:var(--text-muted);}
+.donut-chart{display:flex;align-items:center;gap:20px;}
+.donut-chart svg{width:120px;height:120px;flex-shrink:0;}
+.donut-legend{display:flex;flex-direction:column;gap:8px;}
+.donut-legend div{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);}
+.donut-legend span{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+
+/* PHARMACY STATS */
+.pharm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:0 24px 16px;}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid rgba(0,200,255,.18);border-radius:16px;width:580px;max-width:95vw;max-height:90vh;overflow-y:auto;animation:modalIn .3s ease;box-shadow:0 24px 60px rgba(0,0,0,.55);}
+@keyframes modalIn{from{transform:scale(.94) translateY(14px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--border);}
+.modal-header h3{font-family:var(--font-d);font-size:20px;}
+.modal-close{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:18px;transition:color .2s;}
+.modal-close:hover{color:var(--danger);}
+.modal-body{padding:24px;display:flex;flex-direction:column;gap:16px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group label{font-size:10.5px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.9px;}
+.form-group input,.form-group select,.form-group textarea{background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 14px;font-family:var(--font-b);font-size:14px;outline:none;transition:border-color .2s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:rgba(0,200,255,.48);}
+.form-group textarea{min-height:80px;resize:vertical;}
+.form-group select option{background:var(--bg2);}
+.modal-footer{display:flex;justify-content:flex-end;gap:12px;padding:16px 24px;border-top:1px solid var(--border);}
+.view-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.view-field{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;}
+.view-field label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:4px;}
+.view-field span{font-size:14px;color:var(--text);font-weight:500;}
+.view-field.full{grid-column:span 2;}
+
+/* CONFIRM */
+#confirm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);z-index:300;align-items:center;justify-content:center;}
+#confirm-overlay.open{display:flex;}
+.confirm-box{background:var(--bg2);border:1px solid rgba(255,94,107,.28);border-radius:16px;padding:32px;width:360px;max-width:95vw;text-align:center;animation:modalIn .3s ease;}
+.confirm-box i{font-size:40px;color:var(--danger);margin-bottom:16px;display:block;}
+.confirm-box h3{font-family:var(--font-d);font-size:22px;margin-bottom:10px;}
+.confirm-box p{color:var(--text-muted);font-size:14px;line-height:1.6;margin-bottom:24px;}
+.confirm-actions{display:flex;gap:12px;justify-content:center;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px 20px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--text);z-index:999;box-shadow:0 8px 32px rgba(0,0,0,.5);transform:translateY(20px);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;max-width:320px;}
+.toast.visible{transform:translateY(0);opacity:1;}
+.toast-success{border-left:3px solid var(--accent2);}.toast-success i{color:var(--accent2);}
+.toast-error{border-left:3px solid var(--danger);}.toast-error i{color:var(--danger);}
+.toast-info{border-left:3px solid var(--accent);}.toast-info i{color:var(--accent);}
+.toast-warning{border-left:3px solid var(--warning);}.toast-warning i{color:var(--warning);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:rgba(0,200,255,.28);border-radius:3px;}
+.sidebar-nav::-webkit-scrollbar{width:3px;}
+
+/* RESPONSIVE */
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr);}.dashboard-grid{grid-template-columns:1fr;}.doctors-grid{grid-template-columns:repeat(2,1fr);}.rooms-grid{grid-template-columns:repeat(2,1fr);}.reports-grid{grid-template-columns:1fr;}.doc-dashboard{grid-template-columns:1fr;}.nurse-quick-actions{grid-template-columns:repeat(2,1fr);}.pharm-stats{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:768px){.sidebar{transform:translateX(-100%);}.sidebar.open{transform:translateX(0);}.topbar{left:0;}.main-content{margin-left:0;}.hamburger{display:flex;}.stats-grid{grid-template-columns:1fr 1fr;padding:16px;}.dashboard-grid{padding:0 16px 16px;}.slide-content{padding:0 30px;}.slide-content h1{font-size:32px;}.doctors-grid,.rooms-grid{grid-template-columns:1fr;padding:0 16px 16px;}.search-box{display:none;}.form-row{grid-template-columns:1fr;}.view-grid{grid-template-columns:1fr;}.view-field.full{grid-column:span 1;}.nurse-quick-actions{grid-template-columns:1fr 1fr;}.pharm-stats{grid-template-columns:1fr 1fr;}}
+
+</style>
+</head>
+<body>
+<!-- ═══════════════ LOGIN ═══════════════ -->
+<div id="login-screen">
+
+  <!-- Full-bleed background slides (behind everything) -->
+  <div class="lbg-slide active" style="background-image:url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1600&q=80')"></div>
+  <div class="lbg-slide"       style="background-image:url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=1600&q=80')"></div>
+  <div class="lbg-slide"       style="background-image:url('https://images.unsplash.com/photo-1504813184591-01572f98c85f?w=1600&q=80')"></div>
+  <div class="lbg-slide"       style="background-image:url('https://images.unsplash.com/photo-1551190822-a9333d879b1f?w=1600&q=80')"></div>
+
+  <!-- LEFT: cinematic hero (static text, always visible) -->
+  <div class="login-left">
+    <div class="ll-topbar">
+      <div class="ll-logo-mark">M</div>
+      <div class="ll-logo-text">Medi<strong>Core</strong></div>
+    </div>
+    <div class="ll-hero">
+      <div class="ll-eyebrow"><i class="fas fa-shield-heart"></i> Trusted Healthcare Platform</div>
+      <h1 class="ll-h1">Exceptional<br/>Care, <em>Smarter<br/>Management</em></h1>
+      <p class="ll-sub">Unifying patients, clinicians and administration in one beautifully designed, role-aware system.</p>
+      <div class="ll-stats">
+        <div class="ll-stat"><b>1,284</b><span>Patients</span></div>
+        <div class="ll-stat"><b>214</b><span>Doctors</span></div>
+        <div class="ll-stat"><b>98%</b><span>Satisfaction</span></div>
+      </div>
+      <div class="ll-dots" id="ll-dots"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: auth panel -->
+
+  <div class="login-right">
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login"    onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab"        id="tab-register" onclick="switchTab('register')">Create Account</button>
+    </div>
+
+    <!-- ── SIGN IN ── -->
+    <div class="auth-panel active" id="panel-login">
+      <h2>Welcome back</h2>
+      <p class="auth-sub">Sign in to access your dashboard.</p>
+      <div id="saved-accounts-section">
+        <div class="saved-accounts" id="saved-accounts-list"></div>
+        <div class="auth-divider">or enter credentials</div>
+      </div>
+      <div class="lfield">
+        <label>Username</label>
+        <div class="lfield-wrap">
+          <i class="fas fa-user fi"></i>
+          <input type="text" id="login-user" placeholder="Your username" autocomplete="username"/>
+        </div>
+      </div>
+      <div class="lfield">
+        <label>Password</label>
+        <div class="lfield-wrap">
+          <i class="fas fa-lock fi"></i>
+          <input type="password" id="login-pass" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+        </div>
+      </div>
+      <div class="auth-msg err" id="login-err"><i class="fas fa-circle-xmark"></i> <span id="login-err-msg">Invalid username or password.</span></div>
+      <button class="auth-btn" onclick="doLogin()"><i class="fas fa-right-to-bracket"></i> Sign In</button>
+      <p class="switch-link">No account? <button onclick="switchTab('register')">Create one →</button></p>
+    </div>
+
+    <!-- ── REGISTER ── -->
+    <div class="auth-panel" id="panel-register">
+      <h2>Create Account</h2>
+      <p class="auth-sub">Register with your role — it controls your access level.</p>
+      <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.3px;font-weight:700;margin-bottom:8px;">Your Role</div>
+      <div class="role-grid" id="reg-role-grid">
+        <div class="role-pill active" onclick="selectRegRole('Admin',this)"><i class="fas fa-shield-halved"></i>Admin</div>
+        <div class="role-pill" onclick="selectRegRole('Doctor',this)"><i class="fas fa-user-doctor"></i>Doctor</div>
+        <div class="role-pill" onclick="selectRegRole('Nurse',this)"><i class="fas fa-user-nurse"></i>Nurse</div>
+        <div class="role-pill" onclick="selectRegRole('Receptionist',this)"><i class="fas fa-desktop"></i>Receptionist</div>
+      </div>
+      <div class="reg-row" style="margin-bottom:11px">
+        <div class="lfield"><label>First Name *</label><div class="lfield-wrap"><i class="fas fa-user fi"></i><input type="text" id="reg-fname" placeholder="First"/></div></div>
+        <div class="lfield"><label>Last Name *</label><div class="lfield-wrap"><i class="fas fa-user fi"></i><input type="text" id="reg-lname" placeholder="Last"/></div></div>
+      </div>
+      <div class="lfield">
+        <label>Username *</label>
+        <div class="lfield-wrap"><i class="fas fa-at fi"></i><input type="text" id="reg-user" placeholder="Choose a username" autocomplete="off"/></div>
+      </div>
+      <div class="lfield">
+        <label>Department</label>
+        <div class="lfield-wrap">
+          <i class="fas fa-hospital fi"></i>
+          <select id="reg-dept"><option value="">Select department...</option><option>Cardiology</option><option>Neurology</option><option>Oncology</option><option>Orthopedics</option><option>Pediatrics</option><option>Emergency</option><option>Radiology</option><option>General Medicine</option><option>Administration</option></select>
+        </div>
+      </div>
+      <div class="reg-row" style="margin-bottom:11px">
+        <div class="lfield"><label>Password *</label><div class="lfield-wrap"><i class="fas fa-lock fi"></i><input type="password" id="reg-pass" placeholder="Min 6 chars"/></div></div>
+        <div class="lfield"><label>Confirm *</label><div class="lfield-wrap"><i class="fas fa-lock fi"></i><input type="password" id="reg-pass2" placeholder="Repeat" onkeydown="if(event.key==='Enter')doRegister()"/></div></div>
+      </div>
+      <div class="auth-msg err" id="reg-err"><i class="fas fa-circle-xmark"></i> <span id="reg-err-msg">Error</span></div>
+      <div class="auth-msg ok"  id="reg-ok"><i class="fas fa-circle-check"></i> <span id="reg-ok-msg">Created!</span></div>
+      <button class="auth-btn" onclick="doRegister()"><i class="fas fa-user-plus"></i> Create Account</button>
+      <p class="switch-link">Have an account? <button onclick="switchTab('login')">Sign in →</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ APP ═══════════════ -->
+
+<div id="app">
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">M</div>
+    <div class="logo-text">Medi<strong>Core</strong></div>
+  </div>
+  <div class="sidebar-role-badge" id="sb-role-badge"><i class="fas fa-shield-halved"></i><span id="sb-role-label">Administrator</span></div>
+  <nav class="sidebar-nav" id="sidebar-nav"></nav>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="u-avatar" id="sb-avatar" style="background:linear-gradient(135deg,#0060d0,#00c8ff)">AD</div>
+      <div>
+        <div class="u-name" id="sb-name">Admin</div>
+        <div class="u-role" id="sb-role">Administrator</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()"><i class="fas fa-right-from-bracket"></i> Sign Out</button>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+  <div class="topbar-title" id="page-title">Dashboard</div>
+  <div class="topbar-right">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" id="global-search" placeholder="Search..." oninput="globalSearch(this.value)"/>
+    </div>
+    <div class="notif-bell" onclick="toggleNotifPanel()" id="notif-bell-btn">
+      <i class="fas fa-bell"></i><span class="badge-notif">4</span>
+    </div>
+    <span class="role-chip" id="top-role-chip">Admin</span>
+    <div class="top-avatar" id="top-avatar" style="background:linear-gradient(135deg,#0060d0,#00c8ff)">AD</div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main-content" id="main-content">
+  <div id="access-denied-banner" class="access-denied"><i class="fas fa-ban"></i> You do not have permission to access this section.</div>
+
+  <!-- ═══ ADMIN HOME ═══ -->
+  <section class="page" id="page-home">
+    <div class="slideshow-wrapper">
+      <div id="slideshow">
+        <div class="slide active" style="background:linear-gradient(135deg,rgba(0,60,80,.78),rgba(0,100,140,.6)),url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=1600&q=80') center/cover">
+          <div class="slide-content">
+            <div class="slide-tag">Welcome to MediCore</div>
+            <h1>Advanced Healthcare<br/><em>Management System</em></h1>
+            <p>Streamlining patient care, operations and clinical workflows with precision and compassion.</p>
+            <div class="slide-actions">
+              <button class="btn-primary" onclick="navTo('patients')">View Patients</button>
+              <button class="btn-outline" onclick="navTo('appointments')">Appointments</button>
+            </div>
+          </div>
+        </div>
+        <div class="slide" style="background:linear-gradient(135deg,rgba(10,30,80,.78),rgba(20,70,160,.6)),url('https://images.unsplash.com/photo-1551190822-a9333d879b1f?w=1600&q=80') center/cover">
+          <div class="slide-content">
+            <div class="slide-tag">Laboratory & Diagnostics</div>
+            <h1>Precision Testing<br/><em>Faster Results</em></h1>
+            <p>State-of-the-art laboratory management with real-time diagnostics and automated reporting.</p>
+            <div class="slide-actions"><button class="btn-primary" onclick="navTo('labs')">Go to Labs</button></div>
+          </div>
+        </div>
+        <div class="slide" style="background:linear-gradient(135deg,rgba(60,0,60,.78),rgba(110,25,100,.6)),url('https://images.unsplash.com/photo-1504813184591-01572f98c85f?w=1600&q=80') center/cover">
+          <div class="slide-content">
+            <div class="slide-tag">Expert Medical Staff</div>
+            <h1>World-Class<br/><em>Doctors & Specialists</em></h1>
+            <p>Over 200 certified doctors and specialists delivering world-class care across all departments.</p>
+            <div class="slide-actions"><button class="btn-primary" onclick="navTo('doctors')">Meet Our Doctors</button></div>
+          </div>
+        </div>
+        <div class="slide" style="background:linear-gradient(135deg,rgba(0,50,30,.78),rgba(10,100,60,.6)),url('https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=1600&q=80') center/cover">
+          <div class="slide-content">
+            <div class="slide-tag">Pharmacy & Medication</div>
+            <h1>Integrated<br/><em>Pharmacy Services</em></h1>
+            <p>Seamless prescription management, drug inventory and patient medication tracking.</p>
+            <div class="slide-actions"><button class="btn-primary" onclick="navTo('pharmacy')">Pharmacy Portal</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-dots" id="slideDots"></div>
+      <button class="slide-nav prev" onclick="changeSlide(-1)"><i class="fas fa-chevron-left"></i></button>
+      <button class="slide-nav next" onclick="changeSlide(1)"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card" style="--c:#00c8ff"><div class="stat-icon"><i class="fas fa-user-injured"></i></div><div class="stat-number" id="stat-patients">0</div><div class="stat-label">Total Patients</div><div class="stat-change up"><i class="fas fa-arrow-trend-up"></i> Live count</div></div>
+      <div class="stat-card" style="--c:#00e0a0"><div class="stat-icon"><i class="fas fa-user-doctor"></i></div><div class="stat-number" id="stat-doctors">0</div><div class="stat-label">Active Doctors</div><div class="stat-change up"><i class="fas fa-arrow-trend-up"></i> Live count</div></div>
+      <div class="stat-card" style="--c:#ff5e6b"><div class="stat-icon"><i class="fas fa-calendar-check"></i></div><div class="stat-number" id="stat-appts">0</div><div class="stat-label">Appointments</div><div class="stat-change up"><i class="fas fa-arrow-trend-up"></i> Live count</div></div>
+      <div class="stat-card" style="--c:#ffbe3d"><div class="stat-icon"><i class="fas fa-pills"></i></div><div class="stat-number" id="stat-drugs">0</div><div class="stat-label">Pharmacy Items</div><div class="stat-change up"><i class="fas fa-arrow-trend-up"></i> Live count</div></div>
+    </div>
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-header"><h3>Recent Patients</h3><button class="card-link" onclick="navTo('patients')">View All</button></div>
+        <table class="mini-table"><thead><tr><th>Name</th><th>Dept</th><th>Status</th></tr></thead><tbody id="dash-patients-body"></tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Today's Schedule</h3><button class="card-link" onclick="navTo('appointments')">View All</button></div>
+        <div class="appt-list" id="dash-appts-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Department Occupancy</h3></div>
+        <div class="dept-bars">
+          <div class="dept-bar-row"><span>Cardiology</span><div class="bar-track"><div class="bar-fill" style="width:85%;--c:#00c8ff"></div></div><span>85%</span></div>
+          <div class="dept-bar-row"><span>Neurology</span><div class="bar-track"><div class="bar-fill" style="width:62%;--c:#00e0a0"></div></div><span>62%</span></div>
+          <div class="dept-bar-row"><span>Oncology</span><div class="bar-track"><div class="bar-fill" style="width:91%;--c:#ff5e6b"></div></div><span>91%</span></div>
+          <div class="dept-bar-row"><span>Orthopedics</span><div class="bar-track"><div class="bar-fill" style="width:44%;--c:#ffbe3d"></div></div><span>44%</span></div>
+          <div class="dept-bar-row"><span>Pediatrics</span><div class="bar-track"><div class="bar-fill" style="width:70%;--c:#c084fc"></div></div><span>70%</span></div>
+          <div class="dept-bar-row"><span>Emergency</span><div class="bar-track"><div class="bar-fill" style="width:97%;--c:#ff4444"></div></div><span>97%</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Announcements</h3></div>
+        <div class="announce-list">
+          <div class="announce-item urgent"><i class="fas fa-triangle-exclamation"></i><div><b>Emergency Drill</b><p>Friday April 25 at 10:00 AM — all staff required.</p></div></div>
+          <div class="announce-item info"><i class="fas fa-info-circle"></i><div><b>New MRI Machine</b><p>Radiology receives new 3T MRI unit. Operational Monday.</p></div></div>
+          <div class="announce-item success"><i class="fas fa-check-circle"></i><div><b>Accreditation Renewed</b><p>JCI accreditation successfully renewed for 3 more years.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ DOCTOR HOME ═══ -->
+  <section class="page" id="page-doc-home">
+    <div class="doc-dashboard">
+      <div>
+        <div class="doc-profile-card" id="doc-profile-card">
+          <div class="doc-profile-avatar" id="doc-prof-av">DR</div>
+          <h3 id="doc-prof-name">Dr. Smith</h3>
+          <p id="doc-prof-spec">Specialist</p>
+          <div class="doc-profile-stats">
+            <div class="dps"><b id="doc-stat-patients">0</b><span>Patients</span></div>
+            <div class="dps"><b id="doc-stat-appts">0</b><span>Today</span></div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <span class="badge-dept" id="doc-prof-dept">Department</span>
+            <span class="badge-status green" id="doc-prof-status">On Duty</span>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-header"><h3>Quick Actions</h3></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn-primary" style="width:100%;justify-content:center" onclick="navTo('appointments')"><i class="fas fa-calendar-check"></i> My Appointments</button>
+            <button class="btn-primary" style="width:100%;justify-content:center;background:linear-gradient(135deg,#00e0a0,#00a070)" onclick="navTo('patients')"><i class="fas fa-user-injured"></i> My Patients</button>
+            <button class="btn-primary" style="width:100%;justify-content:center;background:linear-gradient(135deg,#8b5cf6,#6d28d9)" onclick="navTo('labs')"><i class="fas fa-flask"></i> Lab Requests</button>
+          </div>
+        </div>
+      </div>
+      <div class="doc-right-col">
+        <div class="card">
+          <div class="card-header"><h3>Today's Appointments</h3><button class="card-link" onclick="navTo('appointments')">View All</button></div>
+          <div class="appt-list" id="doc-appts-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>My Patients</h3><button class="card-link" onclick="navTo('patients')">View All</button></div>
+          <table class="mini-table"><thead><tr><th>Name</th><th>Condition</th><th>Status</th></tr></thead><tbody id="doc-patients-body"></tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Recent Lab Results</h3></div>
+          <table class="mini-table"><thead><tr><th>Patient</th><th>Test</th><th>Status</th></tr></thead><tbody id="doc-labs-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ NURSE HOME ═══ -->
+  <section class="page" id="page-nurse-home">
+    <div class="nurse-dashboard">
+      <div class="nurse-header-card">
+        <div class="nurse-avatar-big" id="nurse-av">NR</div>
+        <div class="nurse-header-info">
+          <h2 id="nurse-welcome-name">Good morning, Nurse</h2>
+          <p id="nurse-shift-info">Day Shift · <span id="nurse-today-date"></span></p>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <span class="badge-status yellow">On Duty</span>
+            <span class="badge-dept">General Ward</span>
+          </div>
+        </div>
+        <div style="margin-left:auto;text-align:right">
+          <div style="font-family:var(--font-d);font-size:42px;font-weight:700;color:#fff" id="nurse-clock">--:--</div>
+          <div style="font-size:12px;color:var(--text-muted)">Current Time</div>
+        </div>
+      </div>
+      <div class="nurse-quick-actions">
+        <div class="nqa" onclick="navTo('patients')"><i class="fas fa-user-injured"></i><span>Patient Records</span></div>
+        <div class="nqa" onclick="navTo('rooms')"><i class="fas fa-bed"></i><span>Room Status</span></div>
+        <div class="nqa" onclick="navTo('appointments')"><i class="fas fa-calendar-check"></i><span>Appointments</span></div>
+        <div class="nqa" onclick="navTo('labs')"><i class="fas fa-flask"></i><span>Lab Tests</span></div>
+      </div>
+      <div class="dashboard-grid" style="padding:0">
+        <div class="card">
+          <div class="card-header"><h3>Today's Patient Rounds</h3></div>
+          <table class="mini-table"><thead><tr><th>Patient</th><th>Room</th><th>Status</th></tr></thead><tbody id="nurse-rounds-body"></tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Medication Schedule</h3></div>
+          <div class="appt-list" id="nurse-meds-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ RECEPTION HOME ═══ -->
+  <section class="page" id="page-rec-home">
+    <div class="rec-dashboard">
+      <div class="rec-welcome">
+        <div class="rec-welcome-left">
+          <h2 id="rec-welcome-name">Good morning, Reception</h2>
+          <p>Manage appointments, patient check-ins and front-desk operations.</p>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn-primary" onclick="openAddAppt()"><i class="fas fa-plus"></i> Book Appointment</button>
+            <button class="btn-outline" onclick="navTo('patients')"><i class="fas fa-user-injured"></i> Check-in Patient</button>
+          </div>
+        </div>
+        <div class="rec-welcome-right">
+          <div class="rec-today-badge"><i class="fas fa-calendar-day"></i><br/><span id="rec-date-display" style="font-size:16px;font-weight:700"></span><br/><span id="rec-appt-count" style="font-size:11px;opacity:.8">appointments today</span></div>
+        </div>
+      </div>
+      <div class="stats-grid cols3" style="padding:0">
+        <div class="stat-card" style="--c:#c084fc"><div class="stat-icon"><i class="fas fa-calendar-check"></i></div><div class="stat-number" id="rec-stat-appts">0</div><div class="stat-label">Total Appointments</div></div>
+        <div class="stat-card" style="--c:#00e0a0"><div class="stat-icon"><i class="fas fa-user-injured"></i></div><div class="stat-number" id="rec-stat-patients">0</div><div class="stat-label">Total Patients</div></div>
+        <div class="stat-card" style="--c:#ffbe3d"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-number" id="rec-stat-waiting">0</div><div class="stat-label">Waiting Now</div></div>
+      </div>
+      <div class="dashboard-grid" style="padding:0">
+        <div class="card">
+          <div class="card-header"><h3>Upcoming Appointments</h3><button class="card-link" onclick="navTo('appointments')">View All</button></div>
+          <div class="appt-list" id="rec-appts-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Recent Patients</h3><button class="card-link" onclick="navTo('patients')">View All</button></div>
+          <table class="mini-table"><thead><tr><th>Name</th><th>Dept</th><th>Status</th></tr></thead><tbody id="rec-patients-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ PATIENTS ═══ -->
+  <section class="page" id="page-patients">
+    <div class="page-header"><h2>Patient Management</h2><button class="btn-primary" id="btn-add-patient" onclick="openAddPatient()"><i class="fas fa-plus"></i> Add Patient</button></div>
+    <div class="filter-bar">
+      <input type="text" class="filter-input" placeholder="Search by name, ID, doctor..." oninput="renderPatients(this.value)"/>
+      <select class="filter-select" id="filter-dept" onchange="renderPatients()"><option value="">All Departments</option><option>Cardiology</option><option>Neurology</option><option>Oncology</option><option>Orthopedics</option><option>Pediatrics</option><option>Emergency</option></select>
+      <select class="filter-select" id="filter-status" onchange="renderPatients()"><option value="">All Status</option><option>Active</option><option>Discharged</option><option>Critical</option><option>Pending</option></select>
+    </div>
+    <div class="card table-card"><div class="table-wrapper"><table class="data-table"><thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Department</th><th>Doctor</th><th>Status</th><th>Actions</th></tr></thead><tbody id="patients-tbody"></tbody></table></div></div>
+  </section>
+
+  <!-- ═══ DOCTORS ═══ -->
+  <section class="page" id="page-doctors">
+    <div class="page-header"><h2>Doctor Management</h2><button class="btn-primary" id="btn-add-doctor" onclick="openAddDoctor()"><i class="fas fa-plus"></i> Add Doctor</button></div>
+    <div class="filter-bar"><input type="text" class="filter-input" placeholder="Search doctors..." oninput="renderDoctors(this.value)"/></div>
+    <div class="doctors-grid" id="doctors-grid"></div>
+  </section>
+
+  <!-- ═══ APPOINTMENTS ═══ -->
+  <section class="page" id="page-appointments">
+    <div class="page-header"><h2>Appointments</h2><button class="btn-primary" onclick="openAddAppt()"><i class="fas fa-plus"></i> Book Appointment</button></div>
+    <div class="filter-bar">
+      <input type="text" class="filter-input" placeholder="Search appointments..." oninput="renderAppts(this.value)"/>
+      <select class="filter-select" id="filter-appt-status" onchange="renderAppts()"><option value="">All Status</option><option>Confirmed</option><option>Waiting</option><option>Completed</option><option>Cancelled</option><option>Urgent</option></select>
+    </div>
+    <div class="card table-card"><div class="table-wrapper"><table class="data-table"><thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead><tbody id="appts-tbody"></tbody></table></div></div>
+  </section>
+
+  <!-- ═══ PHARMACY ═══ -->
+  <section class="page" id="page-pharmacy">
+    <div class="page-header"><h2>Pharmacy & Medications</h2><button class="btn-primary" id="btn-add-drug" onclick="openAddDrug()"><i class="fas fa-plus"></i> Add Drug</button></div>
+    <div class="pharm-stats">
+      <div class="stat-card" style="--c:#00c8ff"><div class="stat-icon"><i class="fas fa-pills"></i></div><div class="stat-number" id="pharm-total">0</div><div class="stat-label">Total Drugs</div></div>
+      <div class="stat-card" style="--c:#ff5e6b"><div class="stat-icon"><i class="fas fa-triangle-exclamation"></i></div><div class="stat-number" id="pharm-low">0</div><div class="stat-label">Low Stock</div></div>
+      <div class="stat-card" style="--c:#ffbe3d"><div class="stat-icon"><i class="fas fa-clock-rotate-left"></i></div><div class="stat-number" id="pharm-exp">0</div><div class="stat-label">Expiring Soon</div></div>
+      <div class="stat-card" style="--c:#00e0a0"><div class="stat-icon"><i class="fas fa-prescription-bottle-medical"></i></div><div class="stat-number">286</div><div class="stat-label">Prescriptions Today</div></div>
+    </div>
+    <div style="padding:16px 24px 0"><input type="text" class="filter-input" style="max-width:400px" placeholder="Search drugs..." oninput="renderDrugs(this.value)"/></div>
+    <div class="card table-card" style="margin-top:16px"><div class="table-wrapper"><table class="data-table"><thead><tr><th>Drug Name</th><th>Category</th><th>Stock</th><th>Unit Price</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="drugs-tbody"></tbody></table></div></div>
+  </section>
+
+  <!-- ═══ LABS ═══ -->
+  <section class="page" id="page-labs">
+    <div class="page-header"><h2>Laboratory Management</h2><button class="btn-primary" onclick="openAddLab()"><i class="fas fa-plus"></i> New Test Request</button></div>
+    <div class="filter-bar">
+      <input type="text" class="filter-input" placeholder="Search tests..." oninput="renderLabs(this.value)"/>
+      <select class="filter-select" id="filter-lab-status" onchange="renderLabs()"><option value="">All Status</option><option>Pending</option><option>Processing</option><option>Completed</option><option>Scheduled</option></select>
+    </div>
+    <div class="card table-card"><div class="table-wrapper"><table class="data-table"><thead><tr><th>Test ID</th><th>Patient</th><th>Test Type</th><th>Requested By</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="labs-tbody"></tbody></table></div></div>
+  </section>
+
+  <!-- ═══ BILLING ═══ -->
+  <section class="page" id="page-billing">
+    <div class="page-header"><h2>Billing & Invoices</h2><button class="btn-primary" onclick="openAddBill()"><i class="fas fa-plus"></i> New Invoice</button></div>
+    <div class="stats-grid cols3" style="padding:0 24px 16px">
+      <div class="stat-card" style="--c:#00e0a0"><div class="stat-icon"><i class="fas fa-dollar-sign"></i></div><div class="stat-number" id="bill-total">$0</div><div class="stat-label">Total Billed</div></div>
+      <div class="stat-card" style="--c:#ff5e6b"><div class="stat-icon"><i class="fas fa-hourglass-half"></i></div><div class="stat-number" id="bill-pending">$0</div><div class="stat-label">Outstanding</div></div>
+      <div class="stat-card" style="--c:#ffbe3d"><div class="stat-icon"><i class="fas fa-file-invoice"></i></div><div class="stat-number" id="bill-count">0</div><div class="stat-label">Invoices</div></div>
+    </div>
+    <div style="padding:0 24px 0"><input type="text" class="filter-input" style="max-width:400px" placeholder="Search invoices..." oninput="renderBills(this.value)"/></div>
+    <div class="card table-card" style="margin-top:16px"><div class="table-wrapper"><table class="data-table"><thead><tr><th>Invoice #</th><th>Patient</th><th>Services</th><th>Amount</th><th>Date</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead><tbody id="bills-tbody"></tbody></table></div></div>
+  </section>
+
+  <!-- ═══ ROOMS ═══ -->
+  <section class="page" id="page-rooms">
+    <div class="page-header"><h2>Room & Bed Management</h2><button class="btn-primary" id="btn-add-room" onclick="openAddRoom()"><i class="fas fa-plus"></i> Add Room</button></div>
+    <div style="padding:0 24px 12px;display:flex;gap:20px;flex-wrap:wrap">
+      <span style="font-size:13px;color:var(--text-muted)">Total: <b id="room-total" style="color:var(--text)">0</b></span>
+      <span style="font-size:13px;color:#00e0a0">Available: <b id="room-avail">0</b></span>
+      <span style="font-size:13px;color:#ff5e6b">Occupied: <b id="room-occ">0</b></span>
+      <span style="font-size:13px;color:#ffbe3d">Maintenance: <b id="room-maint">0</b></span>
+    </div>
+    <div class="rooms-grid" id="rooms-grid"></div>
+  </section>
+
+  <!-- ═══ REPORTS ═══ -->
+  <section class="page" id="page-reports">
+    <div class="page-header"><h2>Reports & Analytics</h2><button class="btn-primary" onclick="showToast('Report exported','success')"><i class="fas fa-download"></i> Export</button></div>
+    <div class="reports-grid">
+      <div class="card" style="padding:20px">
+        <div class="card-header"><h3>Monthly Admissions</h3></div>
+        <div class="bar-chart-visual">
+          <div class="bar-col"><div class="bar-v" style="height:60%"></div><span>Jan</span></div>
+          <div class="bar-col"><div class="bar-v" style="height:75%"></div><span>Feb</span></div>
+          <div class="bar-col"><div class="bar-v" style="height:55%"></div><span>Mar</span></div>
+          <div class="bar-col"><div class="bar-v active" style="height:90%"></div><span>Apr</span></div>
+          <div class="bar-col"><div class="bar-v" style="height:0%;opacity:.3"></div><span>May</span></div>
+          <div class="bar-col"><div class="bar-v" style="height:0%;opacity:.3"></div><span>Jun</span></div>
+        </div>
+      </div>
+      <div class="card" style="padding:20px">
+        <div class="card-header"><h3>Revenue Trend</h3></div>
+        <svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:140px">
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00c8ff" stop-opacity=".38"/><stop offset="100%" stop-color="#00c8ff" stop-opacity="0"/></linearGradient></defs>
+          <path d="M0,90 L50,70 L100,80 L150,40 L200,50 L250,20 L300,30" fill="none" stroke="#00c8ff" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M0,90 L50,70 L100,80 L150,40 L200,50 L250,20 L300,30 L300,120 L0,120 Z" fill="url(#lg)"/>
+        </svg>
+      </div>
+      <div class="card" style="padding:20px">
+        <div class="card-header"><h3>Department Revenue</h3></div>
+        <div class="dept-bars">
+          <div class="dept-bar-row"><span>Emergency</span><div class="bar-track"><div class="bar-fill" style="width:95%;--c:#ff4444"></div></div><span>$84K</span></div>
+          <div class="dept-bar-row"><span>Oncology</span><div class="bar-track"><div class="bar-fill" style="width:80%;--c:#00e0a0"></div></div><span>$72K</span></div>
+          <div class="dept-bar-row"><span>Surgery</span><div class="bar-track"><div class="bar-fill" style="width:65%;--c:#00c8ff"></div></div><span>$58K</span></div>
+          <div class="dept-bar-row"><span>Cardiology</span><div class="bar-track"><div class="bar-fill" style="width:55%;--c:#ffbe3d"></div></div><span>$49K</span></div>
+        </div>
+      </div>
+      <div class="card" style="padding:20px">
+        <div class="card-header"><h3>Patient Distribution</h3></div>
+        <div class="donut-chart">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="45" fill="none" stroke="#1a2c40" stroke-width="20"/>
+            <circle cx="60" cy="60" r="45" fill="none" stroke="#00c8ff" stroke-width="20" stroke-dasharray="113 170" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+            <circle cx="60" cy="60" r="45" fill="none" stroke="#00e0a0" stroke-width="20" stroke-dasharray="57 226" stroke-dashoffset="-113" transform="rotate(-90 60 60)"/>
+            <circle cx="60" cy="60" r="45" fill="none" stroke="#ffbe3d" stroke-width="20" stroke-dasharray="40 243" stroke-dashoffset="-170" transform="rotate(-90 60 60)"/>
+            <circle cx="60" cy="60" r="45" fill="none" stroke="#ff5e6b" stroke-width="20" stroke-dasharray="73 210" stroke-dashoffset="-210" transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="donut-legend">
+            <div><span style="background:#00c8ff"></span>Outpatient 40%</div>
+            <div><span style="background:#00e0a0"></span>Inpatient 20%</div>
+            <div><span style="background:#ffbe3d"></span>Emergency 14%</div>
+            <div><span style="background:#ff5e6b"></span>Surgery 26%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- ═══ NOTIFICATIONS PANEL ═══ -->
+<div id="notif-panel">
+  <div class="notif-header">
+    <h4>Notifications</h4>
+    <div class="notif-header-actions">
+      <button class="notif-mark-all" onclick="markAllRead()">Mark all read</button>
+      <button class="notif-close" onclick="toggleNotifPanel()"><i class="fas fa-times"></i></button>
+    </div>
+  </div>
+  <div class="notif-list" id="notif-list"></div>
+  <div class="notif-footer"><button onclick="clearAllNotifs()"><i class="fas fa-trash-can"></i> Clear all notifications</button></div>
+</div>
+
+</main>
+</div><!-- end #app -->
+
+<!-- ═══ MODALS ═══ -->
+<!-- Patient -->
+<div class="modal-overlay" id="modal-patient"><div class="modal">
+  <div class="modal-header"><h3 id="modal-patient-title">Add Patient</h3><button class="modal-close" onclick="closeModal('modal-patient')"><i class="fas fa-times"></i></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="p-id"/>
+    <div class="form-row"><div class="form-group"><label>First Name *</label><input id="p-fname" placeholder="First name"/></div><div class="form-group"><label>Last Name *</label><input id="p-lname" placeholder="Last name"/></div></div>
+    <div class="form-row"><div class="form-group"><label>Age *</label><input id="p-age" type="number" min="0" max="150" placeholder="Age"/></div><div class="form-group"><label>Gender</label><select id="p-gender"><option>Male</option><option>Female</option><option>Other</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label>Department</label><select id="p-dept"><option>Cardiology</option><option>Neurology</option><option>Oncology</option><option>Orthopedics</option><option>Pediatrics</option><option>Emergency</option></select></div><div class="form-group"><label>Assigned Doctor</label><select id="p-doctor"></select></div></div>
+    <div class="form-row"><div class="form-group"><label>Status</label><select id="p-status"><option>Active</option><option>Pending</option><option>Critical</option><option>Discharged</option></select></div><div class="form-group"><label>Phone</label><input id="p-phone" placeholder="+1 234 567 8900"/></div></div>
+    <div class="form-group"><label>Medical Notes</label><textarea id="p-notes" placeholder="Allergies, conditions, notes..."></textarea></div>
+  </div>
+  <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-patient')">Cancel</button><button class="btn-primary" onclick="savePatient()"><i class="fas fa-save"></i> Save Patient</button></div>
+</div></div>
+
+<!-- View Patient -->
+<div class="modal-overlay" id="modal-view-patient"><div class="modal">
+  <div class="modal-header"><h3>Patient Details</h3><button class="modal-close" onclick="closeModal('modal-view-patient')"><i class="fas fa-times"></i></button></div>
+  <div class="modal-body" id="view-patient-body"></div>
+  <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-view-patient')">Close</button></div>
+</div></div>
+
+<!-- Doctor -->
+<div class="modal-overlay" id="modal-doctor"><div class="modal">
+  <div class="modal-header"><h3 id="modal-doctor-title">Add Doctor</h3><button class="modal-close" onclick="closeModal('modal-doctor')"><i class="fas fa-times"></i></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="d-id"/>
+    <div class="form-row"><div class="form-group"><label>First Name *</label><input id="d-fname" placeholder="First name"/></div><div class="form-group"><label>Last Name *</label><input id="d-lname" placeholder="Last name"/></div></div>
+    <div class="form-row"><div class="form-group"><label>Specialization *</label><input id="d-spec" placeholder="e.g. Cardiologist"/></div><div class="form-group"><label>Department</label><select id="d-dept"><option>Cardiology</option><option>Neurology</option><option>Oncology</option><option>Orthopedics</option><option>Pediatrics</option><option>Emergency</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label>Status</label><select id="d-status"><option>On Duty</option><option>Off Duty</option><option>On Call</option><option>On Leave</option></select></div><div class="form-group"><label>Rating (1-5)</label><input id="d-rating" type="number" min="1" max="5" step="0.1" placeholder="4.8"/></div></div>
+    <div class="form-group"><label>Phone</label><input id="d-phone" placeholder="+1 234 567 8900"/></div>
+  </div>
+  <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-doctor')">Cancel</button><button class="btn-primary" onclick="saveDoctor()"><i class="fas fa-save"></i> Save Doctor</button></div>
+</div></div>
+
+<!-- Appointment -->
+<div class="modal-overlay" id="modal-appt"><div class="modal">
+  <div class="modal-header"><h3 id="modal-appt-title">Book Appointment</h3><button class="modal-close" onclick="closeModal('modal-appt')"><i class="fas fa-times"></i></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="a-id"/>
+    <div class="form-row"><div class="form-group"><label>Patient *</label><select id="a-patient"></select></div><div class="form-group"><label>Doctor *</label><select id="a-doctor"></select></div></div>
+    <div class="form-row"><div class="form-group"><label>Date *</label><input id="a-date" type="date"/></div><div class="form-group"><label>Time *</label><input id="a-time" type="time"/></div></div>
+    <div class="form-row"><div class="form-group"><label>Type</label><select id="a-type"><option>Consultation</option><option>Follow-up</option><option>Surgery</option><option>Check-up</option><option>Emergency</option><option>Chemotherapy</option><option>ECG</option><option>MRI</option></select></div><div class="form-group"><label>Status</label><select id="a-status"><option>Pending Approval</option><option>Confirmed</option><option>Waiting</option><option>Urgent</option><option>Completed</option><option>Cancelled</option></select></div></div>
+    <div class="form-group"><label>Notes</label><textarea id="a-notes" placeholder="Appointment notes..."></textarea></div>
+  </div>
+  <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-appt')">Cancel</button><button class="btn-primary" onclick="saveAppt()"><i class="fas fa-save"></i> Save Appointment</button></div>
+</div></div>
+
+<!-- Drug -->
+<div class="modal-overlay" id="modal-drug"><div class="modal">
+  <div class="modal-header"><h3 id="modal-drug-title">Add Drug</h3><button class="modal-close" onclick="closeModal('modal-drug')"><i class="fas fa-times"></i></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="dr-id"/>
+    <div class="form-group"><label>Drug Name *</label><input id="dr-name" placeholder="e.g. Amoxicillin 500mg"/></div>
+    <div class="form-row"><div class="form-group"><label>Category *</label><select id="dr-cat"><option>Antibiotic</option><option>Analgesic</option><option>Antidiabetic</option><option>Antihypertensive</option><option>Statin</option><option>Antihistamine</option><option>Antiviral</option><option>Vitamin</option><option>Other</option></select></div><div class="form-group"><label>Stock Quantity *</label><input id="dr-stock" type="number" min="0" placeholder="0"/></div></div>
+    <div class="form-row"><div class="form-group"><label>Unit Price ($) *</label><input id="dr-price" type="number" min="0" step="0.01" placeholder="0.00"/></div><div class="form-group"><label>Expiry Date *</label><input id="dr-expiry" type="month"/></div></div>
+  </div>
+  <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-drug')">Cancel</button><button class="btn-primary" onclick="saveDrug()"><i class="fas fa-save"></i> Save Drug</button></div>
+</div></div>
+
+<!-- Lab -->
+<div class="modal-overlay" id="modal-lab"><div class="modal">
+  <div class="modal-header"><h3 id="modal-lab-title">New Test Request</h3><button class="modal-close" onclick="closeModal('modal-lab')"><i class="fas fa-times"></i></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="l-id"/>
+    <div class="form-row"><div class="form-group"><label>Patient *</label><select id="l-patient"></select></div><div class="form-group"><label>Requested By *</label><select id="l-doctor"></select></div></div>
+    <div class="form-row"><div class="form-group"><label>Test Type *</label><select id="l-type"><option>CBC</option><option>Blood Sugar</option><option>MRI Brain</option><option>MRI Spine</option><option>X-Ray</option><option>CT Scan</option><option>Urine Analysis</option><option>Lipid Panel</option><option>Tumor Markers</option><option>Liver Function</option><option>ECG</option></select></div><div class="form-group"><label>Date *</label><input id="l-date" type="date"/></div></div>
+    <div class="form-group"><label>Status</label><select id="l-status"><option>Pending</option><option>Scheduled</option><option>Processing</option><option>Completed</option></select></div>
+  </div>
+  <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-lab')">Cancel</button><button class="btn-primary" onclick="saveLab()"><i class="fas fa-save"></i> Save Test</button></div>
+</div></div>
+
+<!-- Bill -->
+<div class="modal-overlay" id="modal-bill"><div class="modal">
+  <div class="modal-header"><h3 id="modal-bill-title">New Invoice</h3><button class="modal-close" onclick="closeModal('modal-bill')"><i class="fas fa-times"></i></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="b-id"/>
+    <div class="form-row"><div class="form-group"><label>Patient *</label><select id="b-patient"></select></div><div class="form-group"><label>Amount ($) *</label><input id="b-amount" type="number" min="0" step="0.01" placeholder="0.00"/></div></div>
+    <div class="form-group"><label>Services *</label><input id="b-services" placeholder="e.g. Consultation, Blood Test, X-Ray"/></div>
+    <div class="form-row"><div class="form-group"><label>Date</label><input id="b-date" type="date"/></div><div class="form-group"><label>Payment Method</label><select id="b-payment"><option>Cash</option><option>Insurance</option><option>Card</option><option>Bank Transfer</option></select></div></div>
+    <div class="form-group"><label>Status</label><select id="b-status"><option>Pending</option><option>Paid</option><option>Overdue</option></select></div>
+  </div>
+  <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-bill')">Cancel</button><button class="btn-primary" onclick="saveBill()"><i class="fas fa-save"></i> Save Invoice</button></div>
+</div></div>
+
+<!-- Room -->
+<div class="modal-overlay" id="modal-room"><div class="modal">
+  <div class="modal-header"><h3 id="modal-room-title">Add Room</h3><button class="modal-close" onclick="closeModal('modal-room')"><i class="fas fa-times"></i></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="r-id"/>
+    <div class="form-row"><div class="form-group"><label>Room Number *</label><input id="r-num" placeholder="e.g. 101"/></div><div class="form-group"><label>Ward Type *</label><select id="r-type"><option>General Ward</option><option>ICU</option><option>Private</option><option>Pediatric</option><option>Maternity</option><option>Emergency</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label>Status</label><select id="r-status"><option>Available</option><option>Occupied</option><option>Maintenance</option></select></div><div class="form-group"><label>Patient (if occupied)</label><input id="r-patient" placeholder="Patient name"/></div></div>
+  </div>
+  <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-room')">Cancel</button><button class="btn-primary" onclick="saveRoom()"><i class="fas fa-save"></i> Save Room</button></div>
+</div></div>
+
+<!-- Confirm -->
+<div id="confirm-overlay"><div class="confirm-box">
+  <i class="fas fa-triangle-exclamation"></i>
+  <h3>Confirm Delete</h3>
+  <p id="confirm-msg">Are you sure? This action cannot be undone.</p>
+  <div class="confirm-actions">
+    <button class="btn-outline" onclick="closeConfirm()">Cancel</button>
+    <button class="btn-danger" id="confirm-ok">Delete</button>
+  </div>
+</div></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  USERS & ROLE PERMISSIONS
+// ══════════════════════════════════════════
+
+
+// Pages each role can access
+const ROLE_ACCESS = {
+  Admin:       ['home','patients','doctors','appointments','pharmacy','labs','billing','rooms','reports'],
+  Doctor:      ['doc-home','patients','appointments','labs','pharmacy'],
+  Nurse:       ['nurse-home','patients','rooms','appointments','labs'],
+  Receptionist:['rec-home','patients','appointments','billing']
+};
+
+// Sidebar nav definitions per role
+const ROLE_NAV = {
+  Admin: [
+    { label:'Main', items:[
+      {id:'home',      icon:'fa-house-medical',        text:'Dashboard'},
+      {id:'patients',  icon:'fa-user-injured',          text:'Patients'},
+      {id:'doctors',   icon:'fa-user-doctor',           text:'Doctors'},
+      {id:'appointments',icon:'fa-calendar-check',      text:'Appointments'},
+    ]},
+    { label:'Clinical', items:[
+      {id:'pharmacy',  icon:'fa-pills',                 text:'Pharmacy'},
+      {id:'labs',      icon:'fa-flask',                 text:'Laboratory'},
+      {id:'rooms',     icon:'fa-bed',                   text:'Rooms'},
+    ]},
+    { label:'Finance & Reports', items:[
+      {id:'billing',   icon:'fa-file-invoice-dollar',   text:'Billing'},
+      {id:'reports',   icon:'fa-chart-line',            text:'Reports'},
+    ]},
+  ],
+  Doctor: [
+    { label:'My Dashboard', items:[
+      {id:'doc-home',  icon:'fa-house-medical',         text:'My Dashboard'},
+      {id:'patients',  icon:'fa-user-injured',          text:'My Patients'},
+      {id:'appointments',icon:'fa-calendar-check',      text:'My Appointments'},
+    ]},
+    { label:'Clinical', items:[
+      {id:'labs',      icon:'fa-flask',                 text:'Lab Requests'},
+      {id:'pharmacy',  icon:'fa-pills',                 text:'Pharmacy'},
+    ]},
+  ],
+  Nurse: [
+    { label:'My Dashboard', items:[
+      {id:'nurse-home',icon:'fa-house-medical',         text:'My Dashboard'},
+      {id:'patients',  icon:'fa-user-injured',          text:'Patient Records'},
+      {id:'rooms',     icon:'fa-bed',                   text:'Room Status'},
+    ]},
+    { label:'Clinical', items:[
+      {id:'appointments',icon:'fa-calendar-check',      text:'Appointments'},
+      {id:'labs',      icon:'fa-flask',                 text:'Lab Tests'},
+    ]},
+  ],
+  Receptionist: [
+    { label:'My Dashboard', items:[
+      {id:'rec-home',  icon:'fa-house-medical',         text:'Front Desk'},
+      {id:'patients',  icon:'fa-user-injured',          text:'Patients'},
+      {id:'appointments',icon:'fa-calendar-check',      text:'Appointments'},
+    ]},
+    { label:'Billing', items:[
+      {id:'billing',   icon:'fa-file-invoice-dollar',   text:'Invoices'},
+    ]},
+  ],
+};
+
+// Pages that only Admin can add/edit/delete
+const ADMIN_ONLY_ADD = {
+  'btn-add-doctor': true,
+  'btn-add-room': true,
+};
+
+// Pages where Receptionist has read-only (no add/delete for doctors)
+const READONLY_FOR_ROLES = {
+  'Doctor': [],
+  'Nurse': ['billing'],
+  'Receptionist': ['doctors'],
+};
+
+// ══════════════════════════════════════════
+//  LOCALSTORAGE AUTH
+// ══════════════════════════════════════════
+const STORAGE_KEY = 'medicore_users_v2';
+const SESSION_KEY = 'medicore_session';
+
+const ROLE_COLORS = {
+  Admin:'linear-gradient(135deg,#0060d0,#00c8ff)',
+  Doctor:'linear-gradient(135deg,#10b981,#047857)',
+  Nurse:'linear-gradient(135deg,#fbbf24,#d97706)',
+  Receptionist:'linear-gradient(135deg,#8b5cf6,#6d28d9)'
+};
+const ROLE_ICONS = {
+  Admin:'fa-shield-halved',Doctor:'fa-user-doctor',
+  Nurse:'fa-user-nurse',Receptionist:'fa-desktop'
+};
+
+function getUsers(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'); }
+  catch(e){ return {}; }
+}
+function saveUsers(u){ localStorage.setItem(STORAGE_KEY, JSON.stringify(u)); }
+function saveSession(user){ localStorage.setItem(SESSION_KEY, JSON.stringify(user)); }
+function clearSession(){ localStorage.removeItem(SESSION_KEY); }
+function getSession(){
+  try{ return JSON.parse(localStorage.getItem(SESSION_KEY)||'null'); }
+  catch(e){ return null; }
+}
+
+// Seed default admin on first load
+(function seedAdmin(){
+  const u = getUsers();
+  if(!u['admin']){
+    u['admin']={ pass:'admin123', role:'Admin', fname:'System', lname:'Admin', email:'admin@medicore.com', dept:'Administration', color:ROLE_COLORS.Admin };
+    saveUsers(u);
+  }
+})();
+
+let currentUser = null;
+let selectedRole = 'Admin';
+let selectedRegRole = 'Admin';
+
+/* ── Hero carousel ── */
+let llSlide=0, llTimer;
+(function initLLCarousel(){
+  const slides = document.querySelectorAll('.lbg-slide');
+  const dotsEl = document.getElementById('ll-dots');
+  if(!dotsEl) return;
+  slides.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='ll-dot'+(i===0?' active':'');
+    d.onclick=()=>goLLSlide(i);
+    dotsEl.appendChild(d);
+  });
+  llTimer=setInterval(()=>goLLSlide(llSlide+1),5000);
+})();
+function goLLSlide(n){
+  const slides=document.querySelectorAll('.lbg-slide');
+  llSlide=(n+slides.length)%slides.length;
+  slides.forEach((s,i)=>s.classList.toggle('active',i===llSlide));
+  document.querySelectorAll('.ll-dot').forEach((d,i)=>d.classList.toggle('active',i===llSlide));
+  clearInterval(llTimer);llTimer=setInterval(()=>goLLSlide(llSlide+1),5000);
+}
+
+/* ── Tab switch ── */
+function switchTab(tab){
+  document.getElementById('panel-login').classList.toggle('active', tab==='login');
+  document.getElementById('panel-register').classList.toggle('active', tab==='register');
+  document.getElementById('tab-login').classList.toggle('active', tab==='login');
+  document.getElementById('tab-register').classList.toggle('active', tab==='register');
+  // clear messages
+  ['login-err','reg-err','reg-ok'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.classList.remove('show');
+  });
+}
+
+/* ── Role selectors ── */
+function selectRegRole(role, el){
+  selectedRegRole = role;
+  document.querySelectorAll('#reg-role-grid .role-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ── Render saved accounts ── */
+function renderSavedAccounts(){
+  const users = getUsers();
+  const list = document.getElementById('saved-accounts-list');
+  const section = document.getElementById('saved-accounts-section');
+  if(!list) return;
+  const entries = Object.entries(users);
+  if(!entries.length){ section.style.display='none'; return; }
+  section.style.display='block';
+  list.innerHTML = entries.map(([uname,u])=>`
+    <div class="saved-acct" onclick="quickLogin('${uname}')">
+      <div class="saved-acct-av" style="background:${u.color||ROLE_COLORS[u.role]||'#333'}">${(u.fname[0]||'?')+(u.lname[0]||'')}</div>
+      <div class="saved-acct-info">
+        <div class="saved-acct-name">${u.fname} ${u.lname}</div>
+        <div class="saved-acct-role"><i class="fas ${ROLE_ICONS[u.role]||'fa-user'}" style="margin-right:4px;font-size:10px"></i>${u.role} · @${uname}</div>
+      </div>
+      <button class="saved-acct-del" onclick="event.stopPropagation();removeAccount('${uname}')" title="Remove account"><i class="fas fa-times"></i></button>
+    </div>`).join('');
+}
+
+function quickLogin(uname){
+  document.getElementById('login-user').value = uname;
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-pass').focus();
+}
+
+function removeAccount(uname){
+  const u = getUsers();
+  delete u[uname];
+  saveUsers(u);
+  renderSavedAccounts();
+  showToastLogin('Account removed','warning');
+}
+
+function showToastLogin(msg, type='info'){
+  // simple inline flash (toast not yet mounted)
+  const icons={info:'fa-circle-info',success:'fa-circle-check',warning:'fa-triangle-exclamation',error:'fa-circle-xmark'};
+  const div=document.createElement('div');
+  div.style.cssText='position:fixed;bottom:24px;right:24px;background:#0f1f30;border:1px solid rgba(0,200,255,.2);border-radius:10px;padding:13px 18px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:#dde9f8;z-index:99999;box-shadow:0 8px 28px rgba(0,0,0,.5);transition:opacity .4s;';
+  const colours={info:'#00c8ff',success:'#00e0a0',warning:'#ffbe3d',error:'#ff5e6b'};
+  div.innerHTML=`<i class="fas ${icons[type]||icons.info}" style="color:${colours[type]}"></i><span>${msg}</span>`;
+  document.body.appendChild(div);
+  setTimeout(()=>{div.style.opacity='0';setTimeout(()=>div.remove(),400);},2800);
+}
+
+/* ── Login ── */
+function doLogin(){
+  const uname = document.getElementById('login-user').value.trim().toLowerCase();
+  const pass  = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-err');
+  const errMsg= document.getElementById('login-err-msg');
+  errEl.classList.remove('show');
+
+  if(!uname){ errMsg.textContent='Please enter your username.'; errEl.classList.add('show'); return; }
+  if(!pass){  errMsg.textContent='Please enter your password.';  errEl.classList.add('show'); return; }
+
+  const users = getUsers();
+  const user  = users[uname];
+  if(!user){ errMsg.textContent=`No account found for "@${uname}". Please register first.`; errEl.classList.add('show'); return; }
+  if(user.pass !== pass){ errMsg.textContent='Incorrect password. Please try again.'; errEl.classList.add('show'); document.getElementById('login-pass').value=''; document.getElementById('login-pass').focus(); return; }
+
+  // Success
+  currentUser = { username:uname, name:`${user.fname} ${user.lname}`, role:user.role, color:user.color||ROLE_COLORS[user.role], dept:user.dept, email:user.email };
+  saveSession(currentUser);
+  launchApp();
+}
+
+/* ── Register ── */
+function doRegister(){
+  const fname = document.getElementById('reg-fname').value.trim();
+  const lname = document.getElementById('reg-lname').value.trim();
+  const uname = document.getElementById('reg-user').value.trim().toLowerCase().replace(/\s+/g,'');
+  const emailEl = document.getElementById('reg-email');
+  const email = emailEl ? emailEl.value.trim() : '';
+  const dept  = document.getElementById('reg-dept').value;
+  const pass  = document.getElementById('reg-pass').value;
+  const pass2 = document.getElementById('reg-pass2').value;
+  const errEl = document.getElementById('reg-err');
+  const errMsg= document.getElementById('reg-err-msg');
+  const okEl  = document.getElementById('reg-ok');
+  const okMsg = document.getElementById('reg-ok-msg');
+  errEl.classList.remove('show'); okEl.classList.remove('show');
+
+  if(!fname||!lname){ errMsg.textContent='Please enter your first and last name.'; errEl.classList.add('show'); return; }
+  if(!uname||uname.length<3){ errMsg.textContent='Username must be at least 3 characters.'; errEl.classList.add('show'); return; }
+  if(!/^[a-z0-9_]+$/.test(uname)){ errMsg.textContent='Username can only contain letters, numbers and underscores.'; errEl.classList.add('show'); return; }
+  if(!pass||pass.length<6){ errMsg.textContent='Password must be at least 6 characters.'; errEl.classList.add('show'); return; }
+  if(pass!==pass2){ errMsg.textContent='Passwords do not match.'; errEl.classList.add('show'); return; }
+
+  const users = getUsers();
+  if(users[uname]){ errMsg.textContent=`Username "@${uname}" is already taken. Choose another.`; errEl.classList.add('show'); return; }
+
+  // Save
+  users[uname]={ pass, role:selectedRegRole, fname, lname, email, dept, color:ROLE_COLORS[selectedRegRole] };
+  saveUsers(users);
+  renderSavedAccounts();
+
+  okMsg.textContent=`Account created! Welcome, ${fname}. You can now sign in.`;
+  okEl.classList.add('show');
+  // Auto-fill login
+  setTimeout(()=>{
+    switchTab('login');
+    document.getElementById('login-user').value=uname;
+    document.getElementById('login-pass').value='';
+    document.getElementById('login-pass').focus();
+  },1800);
+  // Reset form
+  ['reg-fname','reg-lname','reg-user','reg-pass','reg-pass2'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('reg-dept').value='';
+}
+
+/* ── Launch app ── */
+function launchApp(){
+  const ls=document.getElementById('login-screen');
+  ls.style.transition='opacity .45s';ls.style.opacity='0';
+  setTimeout(()=>{
+    ls.style.display='none';
+    document.getElementById('app').classList.add('show');
+    initApp();
+  },450);
+}
+
+/* ── Logout ── */
+function doLogout(){
+  currentUser=null;
+  clearSession();
+  document.getElementById('app').classList.remove('show');
+  clearInterval(slideTimer);
+  const ls=document.getElementById('login-screen');
+  ls.style.display='flex';ls.style.opacity='0';
+  requestAnimationFrame(()=>{ls.style.transition='opacity .45s';ls.style.opacity='1';});
+  renderSavedAccounts();
+}
+
+// Check existing session on load
+window.addEventListener('DOMContentLoaded',()=>{
+  renderSavedAccounts();
+  const session=getSession();
+  if(session){
+    currentUser=session;
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').classList.add('show');
+    initApp();
+  }
+});
+
+
+
+// ══════════════════════════════════════════
+//  DATA STORE
+// ══════════════════════════════════════════
+let DB = { patients:[], doctors:[], appointments:[], drugs:[], labs:[], bills:[], rooms:[] };
+let IDs = { p:1000, d:100, a:2000, dr:3000, l:4000, b:5000, r:100 };
+
+const DB_KEY  = 'medicore_db_v1';
+const IDS_KEY = 'medicore_ids_v1';
+
+function saveDB(){
+  try{
+    localStorage.setItem(DB_KEY,  JSON.stringify(DB));
+    localStorage.setItem(IDS_KEY, JSON.stringify(IDs));
+  }catch(e){}
+}
+function loadDB(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(DB_KEY)||'null');
+    const savedIDs = JSON.parse(localStorage.getItem(IDS_KEY)||'null');
+    if(saved){
+      DB.patients     = saved.patients     || [];
+      DB.doctors      = saved.doctors      || [];
+      DB.appointments = saved.appointments || [];
+      DB.labs         = saved.labs         || [];
+      DB.bills        = saved.bills        || [];
+      if(saved.drugs && saved.drugs.length)  DB.drugs  = saved.drugs;
+      if(saved.rooms && saved.rooms.length)  DB.rooms  = saved.rooms;
+    }
+    if(savedIDs) IDs = {...IDs, ...savedIDs};
+    return !!saved;
+  }catch(e){ return false; }
+}
+
+function seed() {
+  // Only fill drugs if not already persisted
+  if(!DB.drugs.length){
+    DB.drugs = [
+      {id:'DR3001',name:'Amoxicillin 500mg',category:'Antibiotic',      stock:350,price:2.50, expiry:'2027-06'},
+      {id:'DR3002',name:'Ibuprofen 400mg',  category:'Analgesic',       stock:12, price:1.20, expiry:'2026-12'},
+      {id:'DR3003',name:'Metformin 850mg',  category:'Antidiabetic',    stock:200,price:3.00, expiry:'2027-03'},
+      {id:'DR3004',name:'Lisinopril 10mg',  category:'Antihypertensive',stock:8,  price:4.50, expiry:'2026-08'},
+      {id:'DR3005',name:'Atorvastatin 20mg',category:'Statin',          stock:180,price:5.00, expiry:'2027-09'},
+      {id:'DR3006',name:'Paracetamol 500mg',category:'Analgesic',       stock:600,price:0.80, expiry:'2027-12'},
+    ];
+  }
+  // Only fill rooms if not already persisted
+  if(!DB.rooms.length){
+    DB.rooms = [
+      {id:'R101',num:'101',type:'General Ward',status:'Available',patient:''},
+      {id:'R102',num:'102',type:'General Ward',status:'Available',patient:''},
+      {id:'R103',num:'103',type:'General Ward',status:'Available',patient:''},
+      {id:'R104',num:'104',type:'General Ward',status:'Available',patient:''},
+      {id:'R201',num:'201',type:'ICU',         status:'Available',patient:''},
+      {id:'R202',num:'202',type:'ICU',         status:'Available',patient:''},
+      {id:'R203',num:'203',type:'ICU',         status:'Available',patient:''},
+      {id:'R301',num:'301',type:'Private',     status:'Available',patient:''},
+      {id:'R302',num:'302',type:'Private',     status:'Available',patient:''},
+      {id:'R303',num:'303',type:'Private',     status:'Available',patient:''},
+      {id:'R401',num:'401',type:'Pediatric',   status:'Available',patient:''},
+      {id:'R402',num:'402',type:'Pediatric',   status:'Available',patient:''},
+    ];
+  }
+}
+
+// ══════════════════════════════════════════
+//  INIT APP
+// ══════════════════════════════════════════
+function initApp() {
+  loadDB();
+  seed(); // fills only what loadDB left empty
+  const role = currentUser.role;
+  const initials = currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+
+  // Topbar / sidebar user info
+  document.getElementById('sb-name').textContent = currentUser.name;
+  document.getElementById('sb-role').textContent = role;
+  document.getElementById('sb-avatar').textContent = initials;
+  document.getElementById('sb-avatar').style.background = currentUser.color;
+  document.getElementById('top-avatar').textContent = initials;
+  document.getElementById('top-avatar').style.background = currentUser.color;
+
+  const chip = document.getElementById('top-role-chip');
+  chip.textContent = role;
+  chip.className = 'role-chip rc-'+role.toLowerCase();
+
+  const badge = document.getElementById('sb-role-badge');
+  badge.className = 'sidebar-role-badge srb-'+role.toLowerCase();
+  badge.querySelector('span').textContent = role === 'Admin' ? 'Administrator' : role;
+
+  // Build sidebar nav
+  buildSidebar(role);
+
+  // Show home page for role
+  const homeMap = {Admin:'home', Doctor:'doc-home', Nurse:'nurse-home', Receptionist:'rec-home'};
+  const homeId = homeMap[role] || 'home';
+
+  seedNotifications();
+  renderNotifBadge();
+  renderAll();
+  buildRoleDashboard(role);
+  initSlideshow();
+  showPage(homeId, document.querySelector('.nav-item.active'));
+}
+
+function buildSidebar(role) {
+  const nav = document.getElementById('sidebar-nav');
+  nav.innerHTML = '';
+  const sections = ROLE_NAV[role] || ROLE_NAV.Admin;
+  sections.forEach(sec => {
+    const lbl = document.createElement('div');
+    lbl.className = 'nav-section-label';
+    lbl.textContent = sec.label;
+    nav.appendChild(lbl);
+    sec.items.forEach((item,idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'nav-item' + (idx===0 && sec===sections[0]?' active':'');
+      btn.innerHTML = `<i class="fas ${item.icon}"></i><span>${item.text}</span>`;
+      btn.onclick = () => showPage(item.id, btn);
+      nav.appendChild(btn);
+    });
+  });
+}
+
+function buildRoleDashboard(role) {
+  if(role === 'Doctor') {
+    // Fill doctor profile
+    const d = DB.doctors.find(x=>x.spec===currentUser.spec) || DB.doctors[2];
+    const name = currentUser.name;
+    const initials = name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    document.getElementById('doc-prof-av').textContent = initials;
+    document.getElementById('doc-prof-av').style.background = currentUser.color;
+    document.getElementById('doc-prof-name').textContent = name;
+    document.getElementById('doc-prof-spec').textContent = d ? d.spec : 'Specialist';
+    document.getElementById('doc-prof-dept').textContent = d ? d.dept : '';
+    const myPatients = DB.patients.filter(p=>p.doctor===name||p.doctor.includes('Smith'));
+    document.getElementById('doc-stat-patients').textContent = myPatients.length;
+    const today = new Date().toISOString().split('T')[0];
+    const myAppts = DB.appointments.filter(a=>a.date===today&&a.doctor.includes('Smith'));
+    document.getElementById('doc-stat-appts').textContent = myAppts.length;
+    // Doctor appointments list
+    const al = document.getElementById('doc-appts-list');
+    const appts = DB.appointments.slice(0,4);
+    al.innerHTML = appts.map(a=>`<div class="appt-item"><div class="appt-time">${a.time}</div><div class="appt-info"><b>${a.patient}</b><span>${a.type}</span></div>${statusBadge(a.status)}</div>`).join('') || '<div style="color:var(--text-muted);text-align:center;padding:20px;font-size:13px">No appointments today</div>';
+    // Doctor patients
+    const pb = document.getElementById('doc-patients-body');
+    pb.innerHTML = DB.patients.slice(0,5).map(p=>`<tr><td><span class="avatar-sm">${initials2(patName(p))}</span>${patName(p)}</td><td>${p.notes.split(',')[0]||p.dept}</td><td>${statusBadge(p.status)}</td></tr>`).join('');
+    // Doctor labs
+    const lb = document.getElementById('doc-labs-body');
+    lb.innerHTML = DB.labs.slice(0,4).map(l=>`<tr><td>${l.patient}</td><td>${l.type}</td><td>${statusBadge(l.status)}</td></tr>`).join('');
+  }
+  if(role === 'Nurse') {
+    const av = document.getElementById('nurse-av');
+    av.textContent = currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    av.style.background = currentUser.color;
+    document.getElementById('nurse-welcome-name').textContent = 'Good morning, '+currentUser.name.split(' ')[1];
+    document.getElementById('nurse-today-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+    // Clock
+    function updateClock(){document.getElementById('nurse-clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});}
+    updateClock(); setInterval(updateClock,1000);
+    // Rounds
+    const rb = document.getElementById('nurse-rounds-body');
+    rb.innerHTML = DB.patients.filter(p=>p.status!=='Discharged').slice(0,5).map(p=>`<tr><td><span class="avatar-sm">${initials2(patName(p))}</span>${patName(p)}</td><td>${DB.rooms.find(r=>r.patient===patName(p))?.num||'—'}</td><td>${statusBadge(p.status)}</td></tr>`).join('');
+    // Meds
+    const ml = document.getElementById('nurse-meds-list');
+    const times = ['08:00','10:00','12:00','14:00','16:00'];
+    ml.innerHTML = DB.patients.slice(0,5).map((p,i)=>`<div class="appt-item"><div class="appt-time">${times[i]}</div><div class="appt-info"><b>${patName(p)}</b><span>${['Metformin 850mg','Ibuprofen 400mg','Amoxicillin 500mg','Lisinopril 10mg','Paracetamol 500mg'][i]}</span></div><span class="badge-status ${i<2?'green':'blue'}">${i<2?'Given':'Pending'}</span></div>`).join('');
+  }
+  if(role === 'Receptionist') {
+    document.getElementById('rec-welcome-name').textContent = 'Good morning, '+currentUser.name.split(' ')[1];
+    const today = new Date().toISOString().split('T')[0];
+    const todayAppts = DB.appointments.filter(a=>a.date===today);
+    document.getElementById('rec-date-display').textContent = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    document.getElementById('rec-appt-count').textContent = todayAppts.length + ' appointments today';
+    document.getElementById('rec-stat-appts').textContent = DB.appointments.length;
+    document.getElementById('rec-stat-patients').textContent = DB.patients.length;
+    document.getElementById('rec-stat-waiting').textContent = DB.appointments.filter(a=>a.status==='Waiting').length;
+    // Appts
+    const al = document.getElementById('rec-appts-list');
+    al.innerHTML = DB.appointments.slice(0,5).map(a=>`<div class="appt-item"><div class="appt-time">${a.time}</div><div class="appt-info"><b>${a.patient}</b><span>${a.doctor} · ${a.type}</span></div>${statusBadge(a.status)}</div>`).join('');
+    // Patients
+    const pb = document.getElementById('rec-patients-body');
+    pb.innerHTML = DB.patients.slice(0,5).map(p=>`<tr><td><span class="avatar-sm">${initials2(patName(p))}</span>${patName(p)}</td><td>${p.dept}</td><td>${statusBadge(p.status)}</td></tr>`).join('');
+  }
+}
+
+// ══════════════════════════════════════════
+//  PAGE NAVIGATION WITH ACCESS CONTROL
+// ══════════════════════════════════════════
+const PAGE_TITLES = {
+  home:'Dashboard','doc-home':'My Dashboard','nurse-home':'Nurse Dashboard','rec-home':'Front Desk',
+  patients:'Patient Management',doctors:'Doctor Management',appointments:'Appointments',
+  pharmacy:'Pharmacy',labs:'Laboratory',billing:'Billing',rooms:'Rooms',reports:'Reports'
+};
+
+function showPage(id, el) {
+  const role = currentUser?.role || 'Admin';
+  const allowed = ROLE_ACCESS[role] || [];
+  const banner = document.getElementById('access-denied-banner');
+
+  if(!allowed.includes(id)) {
+    banner.classList.add('show');
+    setTimeout(()=>banner.classList.remove('show'),3500);
+    return;
+  }
+  banner.classList.remove('show');
+
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg = document.getElementById('page-'+id);
+  if(pg) pg.classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('page-title').textContent = PAGE_TITLES[id]||id;
+  if(window.innerWidth<=768) document.getElementById('sidebar').classList.remove('open');
+  window.scrollTo(0,0);
+
+  // Hide add buttons for restricted roles
+  applyPermissions(id, role);
+}
+
+function navTo(id) {
+  const btn = document.querySelector(`.nav-item`);
+  showPage(id, null);
+}
+
+function applyPermissions(pageId, role) {
+  // Doctors page: hide add button for non-admin
+  const btnDoc = document.getElementById('btn-add-doctor');
+  if(btnDoc) btnDoc.style.display = (role==='Admin') ? '' : 'none';
+  // Rooms add: admin only
+  const btnRoom = document.getElementById('btn-add-room');
+  if(btnRoom) btnRoom.style.display = (role==='Admin') ? '' : 'none';
+  // Add patient: Receptionist and Nurse only
+  const btnPat = document.getElementById('btn-add-patient');
+  if(btnPat) btnPat.style.display = (role==='Receptionist'||role==='Nurse') ? '' : 'none';
+  // Drug add: Admin + Pharmacist only (Admin here)
+  const btnDrug = document.getElementById('btn-add-drug');
+  if(btnDrug) btnDrug.style.display = (role==='Admin') ? '' : 'none';
+}
+
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+
+// ══════════════════════════════════════════
+//  SLIDESHOW
+// ══════════════════════════════════════════
+let currentSlide=0,slideTimer;
+function initSlideshow(){
+  const slides=document.querySelectorAll('#slideshow .slide');
+  const dc=document.getElementById('slideDots');
+  if(!dc)return;
+  dc.innerHTML='';
+  slides.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(i===0?' active':'');
+    d.onclick=()=>goToSlide(i);
+    dc.appendChild(d);
+  });
+  slideTimer=setInterval(()=>goToSlide(currentSlide+1),5500);
+}
+function goToSlide(n){
+  const slides=document.querySelectorAll('#slideshow .slide');
+  currentSlide=(n+slides.length)%slides.length;
+  slides.forEach((s,i)=>s.classList.toggle('active',i===currentSlide));
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===currentSlide));
+  clearInterval(slideTimer);slideTimer=setInterval(()=>goToSlide(currentSlide+1),5500);
+}
+function changeSlide(d){goToSlide(currentSlide+d);}
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+function statusBadge(s){
+  const m={Active:'green',Confirmed:'green',Completed:'green','In Stock':'green',Paid:'green','On Duty':'green',Available:'green','Pending Approval':'yellow',
+    Pending:'yellow',Waiting:'yellow','Off Duty':'yellow','On Call':'yellow',Maintenance:'yellow','Low Stock':'red',
+    Critical:'red',Urgent:'red',Overdue:'red',Occupied:'red',Discharged:'blue',Scheduled:'blue',Processing:'blue','On Leave':'blue','On Call':'yellow'};
+  return`<span class="badge-status ${m[s]||'blue'}">${s}</span>`;
+}
+function docName(d){return`Dr. ${d.fname} ${d.lname}`;}
+function patName(p){return`${p.fname} ${p.lname}`;}
+function initials2(name){return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+function fmtMoney(n){return'$'+Number(n).toLocaleString();}
+function populateDocSelect(selId){const s=document.getElementById(selId);s.innerHTML=DB.doctors.map(d=>`<option value="${docName(d)}">${docName(d)}</option>`).join('');}
+function populatePatSelect(selId){const s=document.getElementById(selId);s.innerHTML=DB.patients.map(p=>`<option value="${patName(p)}">${patName(p)}</option>`).join('');}
+
+// MODALS
+function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow='';}
+document.querySelectorAll('.modal-overlay').forEach(ov=>{ov.addEventListener('click',e=>{if(e.target===ov)closeModal(ov.id);});});
+
+// CONFIRM
+let confirmCB=null;
+function showConfirm(msg,cb){document.getElementById('confirm-msg').textContent=msg;document.getElementById('confirm-overlay').classList.add('open');confirmCB=cb;}
+function closeConfirm(){document.getElementById('confirm-overlay').classList.remove('open');confirmCB=null;}
+document.getElementById('confirm-ok').onclick=()=>{if(confirmCB)confirmCB();closeConfirm();};
+
+// TOAST
+let toastTimer;
+function showToast(msg,type='info'){
+  const t=document.getElementById('toast');
+  const icons={info:'fa-circle-info',success:'fa-circle-check',warning:'fa-triangle-exclamation',error:'fa-circle-xmark'};
+  t.className=`toast toast-${type}`;
+  t.innerHTML=`<i class="fas ${icons[type]}"></i><span>${msg}</span>`;
+  clearTimeout(toastTimer);
+  requestAnimationFrame(()=>t.classList.add('visible'));
+  toastTimer=setTimeout(()=>t.classList.remove('visible'),3000);
+}
+
+// ══════════════════════════════════════════
+//  RENDER ALL
+// ══════════════════════════════════════════
+function renderAll(){renderPatients();renderDoctors();renderAppts();renderDrugs();renderLabs();renderBills();renderRooms();updateDashboard();updateStats();}
+
+function updateStats(){
+  document.getElementById('stat-patients').textContent=DB.patients.length;
+  document.getElementById('stat-doctors').textContent=DB.doctors.length;
+  document.getElementById('stat-appts').textContent=DB.appointments.length;
+  document.getElementById('stat-drugs').textContent=DB.drugs.length;
+}
+function updateDashboard(){
+  const body=document.getElementById('dash-patients-body');
+  body.innerHTML=DB.patients.slice(-5).reverse().map(p=>`<tr><td><span class="avatar-sm">${initials2(patName(p))}</span>${patName(p)}</td><td>${p.dept}</td><td>${statusBadge(p.status)}</td></tr>`).join('');
+  const today=new Date().toISOString().split('T')[0];
+  const al=document.getElementById('dash-appts-list');
+  const todayA=DB.appointments.filter(a=>a.date===today).slice(0,5);
+  al.innerHTML=todayA.length?todayA.map(a=>`<div class="appt-item"><div class="appt-time">${a.time}</div><div class="appt-info"><b>${a.patient}</b><span>${a.doctor} · ${a.type}</span></div>${statusBadge(a.status)}</div>`).join(''):`<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:13px">No appointments today</div>`;
+}
+
+// ══════════════════════════════════════════
+//  PATIENTS CRUD
+// ══════════════════════════════════════════
+function renderPatients(search=''){
+  const dept=document.getElementById('filter-dept')?.value||'';
+  const status=document.getElementById('filter-status')?.value||'';
+  const q=(search||'').toLowerCase();
+  let data=DB.patients.filter(p=>(!q||patName(p).toLowerCase().includes(q)||p.id.toLowerCase().includes(q)||p.doctor.toLowerCase().includes(q))&&(!dept||p.dept===dept)&&(!status||p.status===status));
+  const tbody=document.getElementById('patients-tbody');
+  if(!data.length){tbody.innerHTML=`<tr class="empty-row"><td colspan="8"><i class="fas fa-users" style="font-size:24px;opacity:.3;display:block;margin-bottom:8px"></i>No patients found</td></tr>`;return;}
+  tbody.innerHTML=data.map(p=>`<tr>
+    <td style="font-family:var(--font-m);font-size:12px;color:var(--accent)">${p.id}</td>
+    <td><span class="avatar-sm">${initials2(patName(p))}</span>${patName(p)}</td>
+    <td>${p.age}</td><td>${p.gender}</td><td>${p.dept}</td><td>${p.doctor}</td>
+    <td>${statusBadge(p.status)}</td>
+    <td>
+      <button class="tbl-btn view" onclick="viewPatient('${p.id}')" title="View"><i class="fas fa-eye"></i></button>
+      ${currentUser.role==='Receptionist'?'':`<button class="tbl-btn edit" onclick="editPatient('${p.id}')" title="Edit"><i class="fas fa-pen"></i></button>`}
+      ${currentUser.role==='Receptionist'?'':`<button class="tbl-btn del" onclick="deletePatient('${p.id}')" title="Delete"><i class="fas fa-trash"></i></button>`}
+    </td></tr>`).join('');
+}
+function openAddPatient(){
+  if(currentUser.role!=='Receptionist'&&currentUser.role!=='Nurse'){showToast('Only Receptionists and Nurses can add patients','error');return;}
+  document.getElementById('modal-patient-title').textContent='Add New Patient';
+  document.getElementById('p-id').value='';
+  ['p-fname','p-lname','p-age','p-phone','p-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('p-gender').value='Male';
+  document.getElementById('p-dept').value='Cardiology';
+  document.getElementById('p-status').value='Active';
+  populateDocSelect('p-doctor');
+  openModal('modal-patient');
+}
+function editPatient(id){
+  if(currentUser.role==='Receptionist'){showToast('Receptionists cannot edit existing patient records','error');return;}
+  const p=DB.patients.find(x=>x.id===id);if(!p)return;
+  document.getElementById('modal-patient-title').textContent='Edit Patient';
+  document.getElementById('p-id').value=p.id;
+  document.getElementById('p-fname').value=p.fname;
+  document.getElementById('p-lname').value=p.lname;
+  document.getElementById('p-age').value=p.age;
+  document.getElementById('p-gender').value=p.gender;
+  document.getElementById('p-dept').value=p.dept;
+  document.getElementById('p-status').value=p.status;
+  document.getElementById('p-phone').value=p.phone||'';
+  document.getElementById('p-notes').value=p.notes||'';
+  populateDocSelect('p-doctor');
+  document.getElementById('p-doctor').value=p.doctor;
+  openModal('modal-patient');
+}
+function savePatient(){
+  const fname=document.getElementById('p-fname').value.trim();
+  const lname=document.getElementById('p-lname').value.trim();
+  const age=document.getElementById('p-age').value;
+  if(!fname||!lname||!age){showToast('Please fill all required fields','warning');return;}
+  const id=document.getElementById('p-id').value;
+  const data={fname,lname,age:parseInt(age),gender:document.getElementById('p-gender').value,dept:document.getElementById('p-dept').value,doctor:document.getElementById('p-doctor').value,status:document.getElementById('p-status').value,phone:document.getElementById('p-phone').value,notes:document.getElementById('p-notes').value};
+  if(id){
+    const i=DB.patients.findIndex(x=>x.id===id);
+    const prev=DB.patients[i];
+    DB.patients[i]={...prev,...data};
+    showToast('Patient updated successfully','success');
+    // If doctor changed and is now assigned, send approval request
+    if(data.doctor && data.doctor!=='Unassigned' && data.doctor!==prev.doctor){
+      addNotif(
+        'Doctor Assignment Request',
+        data.doctor+' has been assigned to patient '+fname+' '+lname+'. Approve?',
+        'warning',
+        {kind:'doctor_assign',patientId:id,doctorName:data.doctor,status:'pending'}
+      );
+    } else {
+      addNotif('Patient Updated','Record for '+fname+' '+lname+' has been updated.','info');
+    }
+  }
+  else{
+    data.id='P'+String(++IDs.p);
+    DB.patients.push(data);
+    showToast('Patient added successfully','success');
+    if(data.doctor && data.doctor!=='Unassigned'){
+      addNotif(
+        'Doctor Assignment Request',
+        data.doctor+' has been assigned to patient '+fname+' '+lname+'. Approve?',
+        'warning',
+        {kind:'doctor_assign',patientId:data.id,doctorName:data.doctor,status:'pending'}
+      );
+    } else {
+      addNotif('New Patient Added',fname+' '+lname+' registered in '+data.dept+'.','success');
+    }
+  }
+  closeModal('modal-patient');renderPatients();updateStats();updateDashboard();saveDB();
+}
+function viewPatient(id){
+  const p=DB.patients.find(x=>x.id===id);if(!p)return;
+  document.getElementById('view-patient-body').innerHTML=`<div class="view-grid">
+    <div class="view-field"><label>Patient ID</label><span>${p.id}</span></div>
+    <div class="view-field"><label>Full Name</label><span>${patName(p)}</span></div>
+    <div class="view-field"><label>Age</label><span>${p.age} years</span></div>
+    <div class="view-field"><label>Gender</label><span>${p.gender}</span></div>
+    <div class="view-field"><label>Department</label><span>${p.dept}</span></div>
+    <div class="view-field"><label>Doctor</label><span>${p.doctor}</span></div>
+    <div class="view-field"><label>Status</label><span>${statusBadge(p.status)}</span></div>
+    <div class="view-field"><label>Phone</label><span>${p.phone||'—'}</span></div>
+    <div class="view-field full"><label>Medical Notes</label><span>${p.notes||'No notes recorded'}</span></div>
+  </div>`;
+  openModal('modal-view-patient');
+}
+function deletePatient(id){
+  if(currentUser.role==='Receptionist'){showToast('You do not have permission to delete patients','error');return;}
+  const p=DB.patients.find(x=>x.id===id);
+  showConfirm(`Delete patient "${patName(p)}"? This cannot be undone.`,()=>{DB.patients=DB.patients.filter(x=>x.id!==id);showToast('Patient deleted','error');addNotif('Patient Record Deleted','A patient record was permanently removed.','danger');renderPatients();updateStats();updateDashboard();saveDB();});
+}
+
+// ══════════════════════════════════════════
+//  DOCTORS CRUD (Admin only add/delete)
+// ══════════════════════════════════════════
+const GRAD_COLORS=['linear-gradient(135deg,#0ea5e9,#2563eb)','linear-gradient(135deg,#8b5cf6,#6d28d9)','linear-gradient(135deg,#f97316,#ea580c)','linear-gradient(135deg,#10b981,#047857)','linear-gradient(135deg,#ec4899,#be185d)','linear-gradient(135deg,#f59e0b,#b45309)','linear-gradient(135deg,#06b6d4,#0284c7)','linear-gradient(135deg,#84cc16,#4d7c0f)'];
+const stMap={'On Duty':'green','Off Duty':'yellow','On Call':'yellow','On Leave':'blue'};
+
+function renderDoctors(search=''){
+  const q=(search||'').toLowerCase();
+  const grid=document.getElementById('doctors-grid');
+  let data=DB.doctors.filter(d=>!q||docName(d).toLowerCase().includes(q)||d.spec.toLowerCase().includes(q)||d.dept.toLowerCase().includes(q));
+  if(!data.length){grid.innerHTML=`<div style="grid-column:span 3;text-align:center;color:var(--text-muted);padding:40px"><i class="fas fa-user-doctor" style="font-size:32px;opacity:.3;display:block;margin-bottom:12px"></i>No doctors found</div>`;return;}
+  const isAdmin = currentUser.role==='Admin';
+  grid.innerHTML=data.map((d,i)=>`<div class="doctor-card">
+    <div class="doc-avatar" style="background:${GRAD_COLORS[i%GRAD_COLORS.length]}">${initials2(docName(d))}</div>
+    <h4>${docName(d)}</h4><p>${d.spec}</p>
+    <div class="doc-stats"><span><i class="fas fa-user-injured"></i>${d.patients||0}</span><span><i class="fas fa-star" style="color:#ffbe3d"></i> ${d.rating||'—'}</span></div>
+    <div class="doc-badges"><span class="badge-dept">${d.dept}</span><span class="badge-status ${stMap[d.status]||'blue'}">${d.status}</span></div>
+    ${isAdmin?`<div class="doc-actions"><button class="doc-edit" onclick="editDoctor('${d.id}')"><i class="fas fa-pen"></i> Edit</button><button class="doc-del" onclick="deleteDoctor('${d.id}')"><i class="fas fa-trash"></i> Remove</button></div>`:``}
+  </div>`).join('');
+}
+function openAddDoctor(){
+  if(currentUser.role!=='Admin'){showToast('Only administrators can add doctors','error');return;}
+  document.getElementById('modal-doctor-title').textContent='Add New Doctor';
+  document.getElementById('d-id').value='';
+  ['d-fname','d-lname','d-spec','d-phone','d-rating'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('d-status').value='On Duty';
+  openModal('modal-doctor');
+}
+function editDoctor(id){
+  if(currentUser.role!=='Admin'){showToast('Only administrators can edit doctor records','error');return;}
+  const d=DB.doctors.find(x=>x.id===id);if(!d)return;
+  document.getElementById('modal-doctor-title').textContent='Edit Doctor';
+  document.getElementById('d-id').value=d.id;
+  document.getElementById('d-fname').value=d.fname;
+  document.getElementById('d-lname').value=d.lname;
+  document.getElementById('d-spec').value=d.spec;
+  document.getElementById('d-dept').value=d.dept;
+  document.getElementById('d-status').value=d.status;
+  document.getElementById('d-rating').value=d.rating;
+  document.getElementById('d-phone').value=d.phone||'';
+  openModal('modal-doctor');
+}
+function saveDoctor(){
+  if(currentUser.role!=='Admin'){showToast('Permission denied','error');return;}
+  const fname=document.getElementById('d-fname').value.trim();
+  const lname=document.getElementById('d-lname').value.trim();
+  const spec=document.getElementById('d-spec').value.trim();
+  if(!fname||!lname||!spec){showToast('Please fill all required fields','warning');return;}
+  const id=document.getElementById('d-id').value;
+  const data={fname,lname,spec,dept:document.getElementById('d-dept').value,status:document.getElementById('d-status').value,rating:parseFloat(document.getElementById('d-rating').value)||4.5,phone:document.getElementById('d-phone').value,patients:0};
+  if(id){const i=DB.doctors.findIndex(x=>x.id===id);DB.doctors[i]={...DB.doctors[i],...data};showToast('Doctor updated','success');addNotif('Doctor Updated','Dr. '+fname+' '+lname+"'s record updated.",'info');}
+  else{data.id='D'+String(++IDs.d);DB.doctors.push(data);showToast('Doctor added','success');addNotif('New Doctor Added','Dr. '+fname+' '+lname+' ('+spec+') added to '+data.dept+'.','success');}
+  closeModal('modal-doctor');renderDoctors();updateStats();saveDB();
+}
+function deleteDoctor(id){
+  if(currentUser.role!=='Admin'){showToast('Only administrators can remove doctors','error');return;}
+  const d=DB.doctors.find(x=>x.id===id);
+  showConfirm(`Remove Dr. ${d.fname} ${d.lname}?`,()=>{DB.doctors=DB.doctors.filter(x=>x.id!==id);showToast('Doctor removed','error');addNotif('Doctor Removed','A doctor was removed from the system.','danger');renderDoctors();updateStats();saveDB();});
+}
+
+// ══════════════════════════════════════════
+//  APPOINTMENTS CRUD
+// ══════════════════════════════════════════
+function renderAppts(search=''){
+  const statusF=document.getElementById('filter-appt-status')?.value||'';
+  const q=(search||'').toLowerCase();
+  let data=DB.appointments.filter(a=>(!q||a.patient.toLowerCase().includes(q)||a.doctor.toLowerCase().includes(q)||a.id.toLowerCase().includes(q))&&(!statusF||a.status===statusF));
+  const tbody=document.getElementById('appts-tbody');
+  if(!data.length){tbody.innerHTML=`<tr class="empty-row"><td colspan="8"><i class="fas fa-calendar-xmark" style="font-size:24px;opacity:.3;display:block;margin-bottom:8px"></i>No appointments found</td></tr>`;return;}
+  tbody.innerHTML=data.map(a=>`<tr>
+    <td style="font-family:var(--font-m);font-size:12px;color:var(--accent)">${a.id}</td>
+    <td>${a.patient}</td><td>${a.doctor}</td><td>${a.date}</td><td>${a.time}</td><td>${a.type}</td>
+    <td>${statusBadge(a.status)}</td>
+    <td><button class="tbl-btn edit" onclick="editAppt('${a.id}')"><i class="fas fa-pen"></i></button><button class="tbl-btn del" onclick="deleteAppt('${a.id}')"><i class="fas fa-trash"></i></button></td>
+  </tr>`).join('');
+}
+function openAddAppt(){
+  document.getElementById('modal-appt-title').textContent='Book Appointment';
+  document.getElementById('a-id').value='';
+  document.getElementById('a-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('a-time').value='09:00';
+  document.getElementById('a-notes').value='';
+  document.getElementById('a-type').value='Consultation';
+  populatePatSelect('a-patient');populateDocSelect('a-doctor');
+  // Non-admins always submit as Pending Approval — hide the status picker
+  const statusRow = document.getElementById('a-status').closest('.form-group');
+  if(currentUser.role==='Admin'){
+    document.getElementById('a-status').value='Confirmed';
+    statusRow.style.display='';
+  } else {
+    document.getElementById('a-status').value='Pending Approval';
+    statusRow.style.display='none';
+  }
+  openModal('modal-appt');
+}
+function editAppt(id){
+  const a=DB.appointments.find(x=>x.id===id);if(!a)return;
+  document.getElementById('modal-appt-title').textContent='Edit Appointment';
+  document.getElementById('a-id').value=a.id;
+  populatePatSelect('a-patient');populateDocSelect('a-doctor');
+  document.getElementById('a-patient').value=a.patient;
+  document.getElementById('a-doctor').value=a.doctor;
+  document.getElementById('a-date').value=a.date;
+  document.getElementById('a-time').value=a.time;
+  document.getElementById('a-type').value=a.type;
+  document.getElementById('a-status').value=a.status;
+  document.getElementById('a-notes').value=a.notes||'';
+  openModal('modal-appt');
+}
+function saveAppt(){
+  const patient=document.getElementById('a-patient').value;
+  const doctor=document.getElementById('a-doctor').value;
+  const date=document.getElementById('a-date').value;
+  const time=document.getElementById('a-time').value;
+  if(!patient||!doctor||!date||!time){showToast('Please fill all required fields','warning');return;}
+  const id=document.getElementById('a-id').value;
+  const role=currentUser.role;
+  // Non-admin bookings require Admin approval — force status to Pending Approval
+  const isNew = !id;
+  let chosenStatus = document.getElementById('a-status').value;
+  if(isNew && role !== 'Admin') chosenStatus = 'Pending Approval';
+  const data={patient,doctor,date,time,type:document.getElementById('a-type').value,status:chosenStatus,notes:document.getElementById('a-notes').value,bookedBy:currentUser.name,bookedRole:role};
+  if(id){
+    const i=DB.appointments.findIndex(x=>x.id===id);
+    DB.appointments[i]={...DB.appointments[i],...data};
+    showToast('Appointment updated','success');
+    addNotif('Appointment Updated',data.patient+"'s appointment modified.",'info');
+  } else {
+    data.id='A'+String(++IDs.a);
+    DB.appointments.push(data);
+    if(role==='Admin'){
+      showToast('Appointment confirmed','success');
+      addNotif('Appointment Confirmed',data.patient+' — '+data.type+' on '+data.date+' at '+data.time+'.','success');
+    } else {
+      showToast('Appointment request submitted — awaiting Admin approval','info');
+      addNotif(
+        'Appointment Approval Request',
+        role+' '+currentUser.name+' booked '+data.type+' for '+data.patient+' with '+data.doctor+' on '+data.date+' at '+data.time+'. Approve?',
+        'warning',
+        {kind:'appt_approval', apptId:data.id, status:'pending'}
+      );
+    }
+  }
+  closeModal('modal-appt');renderAppts();updateStats();updateDashboard();saveDB();
+}
+function deleteAppt(id){
+  showConfirm('Cancel this appointment?',()=>{DB.appointments=DB.appointments.filter(x=>x.id!==id);showToast('Appointment cancelled','error');addNotif('Appointment Cancelled','An appointment was cancelled.','warning');renderAppts();updateStats();updateDashboard();saveDB();});
+}
+
+// ══════════════════════════════════════════
+//  PHARMACY CRUD
+// ══════════════════════════════════════════
+function renderDrugs(search=''){
+  const q=(search||'').toLowerCase();
+  let data=DB.drugs.filter(d=>!q||d.name.toLowerCase().includes(q)||d.category.toLowerCase().includes(q));
+  document.getElementById('pharm-total').textContent=DB.drugs.length;
+  document.getElementById('pharm-low').textContent=DB.drugs.filter(d=>d.stock<20).length;
+  const now=new Date().toISOString().slice(0,7);
+  const soon=new Date(Date.now()+1000*60*60*24*90).toISOString().slice(0,7);
+  document.getElementById('pharm-exp').textContent=DB.drugs.filter(d=>d.expiry>=now&&d.expiry<=soon).length;
+  const tbody=document.getElementById('drugs-tbody');
+  const isAdmin=currentUser.role==='Admin';
+  if(!data.length){tbody.innerHTML=`<tr class="empty-row"><td colspan="7"><i class="fas fa-pills" style="font-size:24px;opacity:.3;display:block;margin-bottom:8px"></i>No drugs found</td></tr>`;return;}
+  tbody.innerHTML=data.map(d=>{const st=d.stock<20?'Low Stock':'In Stock';return`<tr>
+    <td><b>${d.name}</b></td><td>${d.category}</td>
+    <td style="font-family:var(--font-m)">${d.stock}</td>
+    <td>${fmtMoney(d.price)}</td><td>${d.expiry}</td>
+    <td>${statusBadge(st)}</td>
+    <td>${isAdmin?`<button class="tbl-btn edit" onclick="editDrug('${d.id}')"><i class="fas fa-pen"></i></button><button class="tbl-btn del" onclick="deleteDrug('${d.id}')"><i class="fas fa-trash"></i></button>`:`<span style="font-size:12px;color:var(--text-muted)">View only</span>`}</td>
+  </tr>`;}).join('');
+}
+function openAddDrug(){
+  if(currentUser.role!=='Admin'){showToast('Only administrators can add drugs','error');return;}
+  document.getElementById('modal-drug-title').textContent='Add Drug';
+  document.getElementById('dr-id').value='';
+  ['dr-name','dr-stock','dr-price','dr-expiry'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('dr-cat').value='Antibiotic';
+  openModal('modal-drug');
+}
+function editDrug(id){
+  const d=DB.drugs.find(x=>x.id===id);if(!d)return;
+  document.getElementById('modal-drug-title').textContent='Edit Drug';
+  document.getElementById('dr-id').value=d.id;
+  document.getElementById('dr-name').value=d.name;
+  document.getElementById('dr-cat').value=d.category;
+  document.getElementById('dr-stock').value=d.stock;
+  document.getElementById('dr-price').value=d.price;
+  document.getElementById('dr-expiry').value=d.expiry;
+  openModal('modal-drug');
+}
+function saveDrug(){
+  if(currentUser.role!=='Admin'){showToast('Permission denied','error');return;}
+  const name=document.getElementById('dr-name').value.trim();
+  const stock=document.getElementById('dr-stock').value;
+  const price=document.getElementById('dr-price').value;
+  const expiry=document.getElementById('dr-expiry').value;
+  if(!name||stock===''||price===''||!expiry){showToast('Please fill all required fields','warning');return;}
+  const id=document.getElementById('dr-id').value;
+  const data={name,category:document.getElementById('dr-cat').value,stock:parseInt(stock),price:parseFloat(price),expiry};
+  if(id){const i=DB.drugs.findIndex(x=>x.id===id);DB.drugs[i]={...DB.drugs[i],...data};showToast('Drug updated','success');addNotif('Drug Record Updated',name+' inventory updated.','info');}
+  else{data.id='DR'+String(++IDs.dr);DB.drugs.push(data);showToast('Drug added','success');addNotif('Drug Added to Inventory',name+' ('+data.category+') added with stock '+stock+'.','success');}
+  closeModal('modal-drug');renderDrugs();updateStats();saveDB();
+}
+function deleteDrug(id){
+  const d=DB.drugs.find(x=>x.id===id);
+  showConfirm(`Remove "${d.name}" from inventory?`,()=>{DB.drugs=DB.drugs.filter(x=>x.id!==id);showToast('Drug removed','error');renderDrugs();saveDB();updateStats();});
+}
+
+// ══════════════════════════════════════════
+//  LABS CRUD
+// ══════════════════════════════════════════
+function renderLabs(search=''){
+  const statusF=document.getElementById('filter-lab-status')?.value||'';
+  const q=(search||'').toLowerCase();
+  let data=DB.labs.filter(l=>(!q||l.patient.toLowerCase().includes(q)||l.type.toLowerCase().includes(q)||l.id.toLowerCase().includes(q))&&(!statusF||l.status===statusF));
+  const tbody=document.getElementById('labs-tbody');
+  if(!data.length){tbody.innerHTML=`<tr class="empty-row"><td colspan="7"><i class="fas fa-flask" style="font-size:24px;opacity:.3;display:block;margin-bottom:8px"></i>No tests found</td></tr>`;return;}
+  tbody.innerHTML=data.map(l=>`<tr>
+    <td style="font-family:var(--font-m);font-size:12px;color:var(--accent)">${l.id}</td>
+    <td>${l.patient}</td><td><b>${l.type}</b></td><td>${l.doctor}</td><td>${l.date}</td>
+    <td>${statusBadge(l.status)}</td>
+    <td><button class="tbl-btn edit" onclick="editLab('${l.id}')"><i class="fas fa-pen"></i></button><button class="tbl-btn del" onclick="deleteLab('${l.id}')"><i class="fas fa-trash"></i></button></td>
+  </tr>`).join('');
+}
+function openAddLab(){
+  document.getElementById('modal-lab-title').textContent='New Test Request';
+  document.getElementById('l-id').value='';
+  document.getElementById('l-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('l-status').value='Pending';
+  populatePatSelect('l-patient');populateDocSelect('l-doctor');
+  openModal('modal-lab');
+}
+function editLab(id){
+  const l=DB.labs.find(x=>x.id===id);if(!l)return;
+  document.getElementById('modal-lab-title').textContent='Edit Test';
+  document.getElementById('l-id').value=l.id;
+  populatePatSelect('l-patient');populateDocSelect('l-doctor');
+  document.getElementById('l-patient').value=l.patient;
+  document.getElementById('l-doctor').value=l.doctor;
+  document.getElementById('l-type').value=l.type;
+  document.getElementById('l-date').value=l.date;
+  document.getElementById('l-status').value=l.status;
+  openModal('modal-lab');
+}
+function saveLab(){
+  const patient=document.getElementById('l-patient').value;
+  const doctor=document.getElementById('l-doctor').value;
+  const date=document.getElementById('l-date').value;
+  if(!patient||!doctor||!date){showToast('Please fill all required fields','warning');return;}
+  const id=document.getElementById('l-id').value;
+  const data={patient,doctor,type:document.getElementById('l-type').value,date,status:document.getElementById('l-status').value};
+  if(id){const i=DB.labs.findIndex(x=>x.id===id);DB.labs[i]={...DB.labs[i],...data};showToast('Test updated','success');}
+  else{data.id='L'+String(++IDs.l);DB.labs.push(data);showToast('Test request created','success');addNotif('Lab Test Requested',data.type+' for '+data.patient+' — pending.','info');}
+  closeModal('modal-lab');renderLabs();saveDB();
+}
+function deleteLab(id){showConfirm('Delete this lab test record?',()=>{DB.labs=DB.labs.filter(x=>x.id!==id);showToast('Test deleted','error');renderLabs();saveDB();});}
+
+// ══════════════════════════════════════════
+//  BILLING CRUD
+// ══════════════════════════════════════════
+function renderBills(search=''){
+  const q=(search||'').toLowerCase();
+  let data=DB.bills.filter(b=>!q||b.patient.toLowerCase().includes(q)||b.id.toLowerCase().includes(q)||b.services.toLowerCase().includes(q));
+  const total=DB.bills.reduce((s,b)=>s+Number(b.amount),0);
+  const pending=DB.bills.filter(b=>b.status!=='Paid').reduce((s,b)=>s+Number(b.amount),0);
+  document.getElementById('bill-total').textContent=fmtMoney(total);
+  document.getElementById('bill-pending').textContent=fmtMoney(pending);
+  document.getElementById('bill-count').textContent=DB.bills.length;
+  const tbody=document.getElementById('bills-tbody');
+  if(!data.length){tbody.innerHTML=`<tr class="empty-row"><td colspan="8"><i class="fas fa-file-invoice" style="font-size:24px;opacity:.3;display:block;margin-bottom:8px"></i>No invoices found</td></tr>`;return;}
+  tbody.innerHTML=data.map(b=>`<tr>
+    <td style="font-family:var(--font-m);font-size:12px;color:var(--accent)">${b.id}</td>
+    <td>${b.patient}</td><td>${b.services}</td>
+    <td style="font-weight:600;color:var(--accent2)">${fmtMoney(b.amount)}</td>
+    <td>${b.date}</td><td>${b.payment}</td>
+    <td>${statusBadge(b.status)}</td>
+    <td><button class="tbl-btn edit" onclick="editBill('${b.id}')"><i class="fas fa-pen"></i></button><button class="tbl-btn del" onclick="deleteBill('${b.id}')"><i class="fas fa-trash"></i></button></td>
+  </tr>`).join('');
+}
+function openAddBill(){
+  document.getElementById('modal-bill-title').textContent='New Invoice';
+  document.getElementById('b-id').value='';
+  ['b-amount','b-services'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('b-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('b-status').value='Pending';
+  document.getElementById('b-payment').value='Cash';
+  populatePatSelect('b-patient');
+  openModal('modal-bill');
+}
+function editBill(id){
+  const b=DB.bills.find(x=>x.id===id);if(!b)return;
+  document.getElementById('modal-bill-title').textContent='Edit Invoice';
+  document.getElementById('b-id').value=b.id;
+  populatePatSelect('b-patient');
+  document.getElementById('b-patient').value=b.patient;
+  document.getElementById('b-amount').value=b.amount;
+  document.getElementById('b-services').value=b.services;
+  document.getElementById('b-date').value=b.date;
+  document.getElementById('b-payment').value=b.payment;
+  document.getElementById('b-status').value=b.status;
+  openModal('modal-bill');
+}
+function saveBill(){
+  const patient=document.getElementById('b-patient').value;
+  const amount=document.getElementById('b-amount').value;
+  const services=document.getElementById('b-services').value.trim();
+  if(!patient||!amount||!services){showToast('Please fill all required fields','warning');return;}
+  const id=document.getElementById('b-id').value;
+  const data={patient,amount:parseFloat(amount),services,date:document.getElementById('b-date').value,payment:document.getElementById('b-payment').value,status:document.getElementById('b-status').value};
+  if(id){const i=DB.bills.findIndex(x=>x.id===id);DB.bills[i]={...DB.bills[i],...data};showToast('Invoice updated','success');}
+  else{data.id='INV-'+String(++IDs.b);DB.bills.push(data);showToast('Invoice created','success');addNotif('Invoice Created','Invoice '+data.id+' for '+data.patient+' — $'+data.amount+'.','success');}
+  closeModal('modal-bill');renderBills();saveDB();
+}
+function deleteBill(id){showConfirm('Delete this invoice?',()=>{DB.bills=DB.bills.filter(x=>x.id!==id);showToast('Invoice deleted','error');renderBills();saveDB();});}
+
+// ══════════════════════════════════════════
+//  ROOMS CRUD
+// ══════════════════════════════════════════
+function renderRooms(){
+  const grid=document.getElementById('rooms-grid');
+  const cls={Available:'available',Occupied:'occupied',Maintenance:'maintenance'};
+  const isAdmin=currentUser.role==='Admin';
+  grid.innerHTML=DB.rooms.map(r=>`<div class="room-card ${cls[r.status]||''}" onclick="${isAdmin?`editRoom('${r.id}')`:``}">
+    <div class="room-num">${r.num}</div>
+    <div class="room-info"><b>${r.type}</b><span>${r.patient||'—'}</span></div>
+    ${statusBadge(r.status)}
+  </div>`).join('');
+  document.getElementById('room-total').textContent=DB.rooms.length;
+  document.getElementById('room-avail').textContent=DB.rooms.filter(r=>r.status==='Available').length;
+  document.getElementById('room-occ').textContent=DB.rooms.filter(r=>r.status==='Occupied').length;
+  document.getElementById('room-maint').textContent=DB.rooms.filter(r=>r.status==='Maintenance').length;
+}
+function openAddRoom(){
+  if(currentUser.role!=='Admin'){showToast('Only administrators can add rooms','error');return;}
+  document.getElementById('modal-room-title').textContent='Add Room';
+  document.getElementById('r-id').value='';
+  ['r-num','r-patient'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('r-type').value='General Ward';
+  document.getElementById('r-status').value='Available';
+  openModal('modal-room');
+}
+function editRoom(id){
+  if(currentUser.role!=='Admin'){showToast('Only administrators can edit rooms','error');return;}
+  const r=DB.rooms.find(x=>x.id===id);if(!r)return;
+  document.getElementById('modal-room-title').textContent='Edit Room '+r.num;
+  document.getElementById('r-id').value=r.id;
+  document.getElementById('r-num').value=r.num;
+  document.getElementById('r-type').value=r.type;
+  document.getElementById('r-status').value=r.status;
+  document.getElementById('r-patient').value=r.patient||'';
+  openModal('modal-room');
+}
+function saveRoom(){
+  if(currentUser.role!=='Admin'){showToast('Permission denied','error');return;}
+  const num=document.getElementById('r-num').value.trim();
+  if(!num){showToast('Room number is required','warning');return;}
+  const id=document.getElementById('r-id').value;
+  const data={num,type:document.getElementById('r-type').value,status:document.getElementById('r-status').value,patient:document.getElementById('r-patient').value};
+  if(id){const i=DB.rooms.findIndex(x=>x.id===id);DB.rooms[i]={...DB.rooms[i],...data};showToast('Room updated','success');}
+  else{data.id='R'+String(++IDs.r);DB.rooms.push(data);showToast('Room added','success');addNotif('Room Added','Room '+data.num+' ('+data.type+') added.','info');}
+  closeModal('modal-room');renderRooms();saveDB();
+}
+
+
+// ══════════════════════════════════════════
+//  NOTIFICATIONS SYSTEM
+// ══════════════════════════════════════════
+const NOTIF_KEY = 'medicore_notifs_v1';
+
+function getNotifs(){
+  try{return JSON.parse(localStorage.getItem(NOTIF_KEY)||'[]');}catch(e){return[];}
+}
+function saveNotifs(n){localStorage.setItem(NOTIF_KEY,JSON.stringify(n));}
+
+function addNotif(title,desc,type='info',action=null){
+  const notifs=getNotifs();
+  const n={
+    id:'N'+Date.now(),title,desc,type,
+    time:new Date().toISOString(),
+    read:false,
+    action: action || null  // {kind:'doctor_assign', patientId, doctorName, status:'pending'|'approved'|'declined'}
+  };
+  notifs.unshift(n);
+  if(notifs.length>50)notifs.pop();
+  saveNotifs(notifs);
+  renderNotifBadge();
+  renderNotifList();
+  const badge=document.querySelector('.badge-notif');
+  if(badge){badge.classList.add('bump');setTimeout(()=>badge.classList.remove('bump'),300);}
+}
+
+function resolveApptApproval(notifId, approved){
+  const notifs=getNotifs();
+  const n=notifs.find(x=>x.id===notifId);
+  if(!n||!n.action)return;
+  n.action.status = approved ? 'approved' : 'declined';
+  n.read=true;
+  saveNotifs(notifs);
+
+  const a=DB.appointments.find(x=>x.id===n.action.apptId);
+  if(a){
+    if(approved){
+      a.status='Confirmed';
+      saveDB();
+      renderAppts();
+      updateDashboard();
+      showToast('Appointment approved — now Confirmed','success');
+      addNotif('Appointment Approved','Appointment for '+a.patient+' with '+a.doctor+' on '+a.date+' has been confirmed.','success');
+    } else {
+      a.status='Cancelled';
+      saveDB();
+      renderAppts();
+      updateDashboard();
+      showToast('Appointment declined','error');
+      addNotif('Appointment Declined','Appointment request for '+a.patient+' on '+a.date+' was declined by Admin.','danger');
+    }
+  }
+  renderNotifList();
+  renderNotifBadge();
+}
+
+function resolveDocAssign(notifId, approved){
+  const notifs=getNotifs();
+  const n=notifs.find(x=>x.id===notifId);
+  if(!n||!n.action)return;
+  n.action.status = approved ? 'approved' : 'declined';
+  n.read=true;
+  saveNotifs(notifs);
+
+  const p=DB.patients.find(x=>x.id===n.action.patientId);
+  if(p){
+    if(!approved){
+      // Unassign the doctor
+      p.doctor='Unassigned';
+      saveDB();
+      renderPatients();
+      updateDashboard();
+      showToast(n.action.doctorName+' declined assignment','error');
+      addNotif('Assignment Declined',n.action.doctorName+' declined assignment for patient '+p.fname+' '+p.lname+'.','danger');
+    } else {
+      showToast(n.action.doctorName+' approved assignment','success');
+      addNotif('Assignment Approved',n.action.doctorName+' confirmed they will attend to '+p.fname+' '+p.lname+'.','success');
+    }
+  }
+  renderNotifList();
+  renderNotifBadge();
+}
+
+function renderNotifBadge(){
+  const unread=getNotifs().filter(n=>!n.read).length;
+  const badge=document.querySelector('.badge-notif');
+  if(badge){badge.textContent=unread||'';badge.style.display=unread?'flex':'none';}
+}
+
+function renderNotifList(){
+  const notifs=getNotifs();
+  const list=document.getElementById('notif-list');
+  if(!list)return;
+  if(!notifs.length){
+    list.innerHTML=`<div class="notif-empty"><i class="fas fa-bell-slash"></i>No notifications yet</div>`;
+    return;
+  }
+  const typeMap={info:'ni-info',warning:'ni-warning',success:'ni-success',error:'ni-danger',danger:'ni-danger'};
+  const iconMap={info:'fa-circle-info',warning:'fa-triangle-exclamation',success:'fa-circle-check',error:'fa-circle-xmark',danger:'fa-circle-xmark'};
+  list.innerHTML=notifs.map(n=>{
+    const isPendingDocAssign = n.action && n.action.kind==='doctor_assign' && n.action.status==='pending';
+    const isPendingAppt      = n.action && n.action.kind==='appt_approval'  && n.action.status==='pending';
+    const isApproved = n.action && n.action.status==='approved';
+    const isDeclined = n.action && n.action.status==='declined';
+    let actionHtml = '';
+    if(isPendingDocAssign){
+      actionHtml = `<div class="notif-actions">
+           <button class="notif-approve" onclick="event.stopPropagation();resolveDocAssign('${n.id}',true)"><i class="fas fa-check"></i> Approve</button>
+           <button class="notif-decline" onclick="event.stopPropagation();resolveDocAssign('${n.id}',false)"><i class="fas fa-times"></i> Decline</button>
+         </div>`;
+    } else if(isPendingAppt){
+      actionHtml = `<div class="notif-actions">
+           <button class="notif-approve" onclick="event.stopPropagation();resolveApptApproval('${n.id}',true)"><i class="fas fa-calendar-check"></i> Approve</button>
+           <button class="notif-decline" onclick="event.stopPropagation();resolveApptApproval('${n.id}',false)"><i class="fas fa-calendar-xmark"></i> Decline</button>
+         </div>`;
+    } else if(isApproved){
+      actionHtml = `<div class="notif-resolved approved"><i class="fas fa-circle-check"></i> Approved</div>`;
+    } else if(isDeclined){
+      actionHtml = `<div class="notif-resolved declined"><i class="fas fa-circle-xmark"></i> Declined</div>`;
+    }
+    return `
+    <div class="notif-item${n.read?'':' unread'}" onclick="readNotif('${n.id}')">
+      <div class="notif-icon ${typeMap[n.type]||'ni-info'}"><i class="fas ${iconMap[n.type]||'fa-circle-info'}"></i></div>
+      <div class="notif-body">
+        <div class="notif-title">${n.title}</div>
+        <div class="notif-desc">${n.desc}</div>
+        ${actionHtml}
+        <div class="notif-time">${timeAgo(n.time)}</div>
+      </div>
+      <button class="notif-del" onclick="event.stopPropagation();deleteNotif('${n.id}')" title="Remove"><i class="fas fa-times"></i></button>
+    </div>`;
+  }).join('');
+}
+
+function timeAgo(iso){
+  const diff=Date.now()-new Date(iso).getTime();
+  const m=Math.floor(diff/60000);
+  if(m<1)return'Just now';
+  if(m<60)return m+'m ago';
+  const h=Math.floor(m/60);
+  if(h<24)return h+'h ago';
+  return Math.floor(h/24)+'d ago';
+}
+
+function readNotif(id){
+  const notifs=getNotifs();
+  const n=notifs.find(x=>x.id===id);
+  if(n&&!n.read){n.read=true;saveNotifs(notifs);renderNotifBadge();renderNotifList();}
+}
+function deleteNotif(id){
+  saveNotifs(getNotifs().filter(x=>x.id!==id));
+  renderNotifBadge();renderNotifList();
+}
+function markAllRead(){
+  const notifs=getNotifs().map(n=>({...n,read:true}));
+  saveNotifs(notifs);renderNotifBadge();renderNotifList();
+}
+function clearAllNotifs(){
+  saveNotifs([]);renderNotifBadge();renderNotifList();
+}
+
+let notifPanelOpen=false;
+function toggleNotifPanel(){
+  notifPanelOpen=!notifPanelOpen;
+  const panel=document.getElementById('notif-panel');
+  if(panel)panel.classList.toggle('open',notifPanelOpen);
+  if(notifPanelOpen)renderNotifList();
+}
+// Close on outside click
+document.addEventListener('click',e=>{
+  if(notifPanelOpen&&!e.target.closest('#notif-panel')&&!e.target.closest('#notif-bell-btn')){
+    notifPanelOpen=false;
+    const panel=document.getElementById('notif-panel');
+    if(panel)panel.classList.remove('open');
+  }
+});
+
+// Seed some initial system notifications
+function seedNotifications(){
+  const existing=getNotifs();
+  if(existing.length)return; // already have some
+  const items=[
+    {title:'Emergency Drill Scheduled',desc:'All staff required Friday April 25 at 10:00 AM.',type:'warning'},
+    {title:'New MRI Machine Installed',desc:'Radiology receives new 3T MRI unit. Operational from Monday.',type:'info'},
+    {title:'JCI Accreditation Renewed',desc:'Hospital accreditation successfully renewed for 3 more years.',type:'success'},
+    {title:'Low Drug Stock Alert',desc:'Ibuprofen 400mg and Lisinopril 10mg are critically low.',type:'danger'},
+    {title:'Monthly Staff Meeting',desc:'Department heads meeting Thursday 3:00 PM, Conf. Room B.',type:'info'},
+  ];
+  const notifs=items.map((n,i)=>({
+    id:'N'+( Date.now()-i*60000 ),
+    title:n.title,desc:n.desc,type:n.type,
+    time:new Date(Date.now()-i*3600000).toISOString(),
+    read:false
+  }));
+  saveNotifs(notifs);
+}
+
+
+// GLOBAL SEARCH
+function globalSearch(q){
+  if(!q)return;
+  const ql=q.toLowerCase();
+  if(DB.patients.some(p=>patName(p).toLowerCase().includes(ql))){navTo('patients');renderPatients(q);}
+  else if(DB.doctors.some(d=>docName(d).toLowerCase().includes(ql))){navTo('doctors');renderDoctors(q);}
+}
+
+</script>
+</body>
+</html>
